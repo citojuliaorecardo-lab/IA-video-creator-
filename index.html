@@ -7,8 +7,8 @@
   <style>
     :root {
       --bg-dark: #070b14;
-      --bg-panel: rgba(17, 25, 40, 0.82);
-      --bg-card: rgba(10, 15, 28, 0.75);
+      --bg-panel: rgba(17, 25, 40, 0.84);
+      --bg-card: rgba(10, 15, 28, 0.78);
       --border-glass: rgba(255, 255, 255, 0.1);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -30,9 +30,8 @@
       flex-direction: column;
     }
 
-    /* Header */
     header {
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(14px);
       padding: 0.9rem 2rem;
       display: flex;
@@ -63,15 +62,14 @@
     .plan-controls { display: flex; gap: 0.5rem; }
     button {
       cursor: pointer; border: none; border-radius: 10px; padding: 0.6rem 1rem;
-      font-weight: 600; transition: all 0.25s ease; font-size: 0.86rem;
+      font-weight: 600; transition: all 0.2s ease; font-size: 0.86rem;
     }
-    button:hover { transform: translateY(-1px); }
+    button:hover:not(:disabled) { transform: translateY(-1px); }
     .btn-basic { background: #1e293b; color: white; border: 1px solid #334155; }
     .btn-basic.active { border-color: var(--primary); background: #312e81; }
     .btn-premier { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; }
     .btn-premier.active { outline: 2px solid #fff; box-shadow: 0 0 18px var(--premier-glow); }
 
-    /* Main Layout */
     main {
       display: grid;
       grid-template-columns: 1.15fr 1.05fr;
@@ -155,15 +153,11 @@
 
     audio { width: 100%; height: 34px; margin-top: 0.35rem; border-radius: 8px; }
 
-    /* Thumbnails de imagens carregadas */
-    .image-thumbs {
-      display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.35rem;
-    }
+    .image-thumbs { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.35rem; }
     .image-thumbs img {
-      width: 54px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--primary);
+      width: 56px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--primary);
     }
 
-    /* Preview Area */
     .canvas-container {
       width: 100%; aspect-ratio: 16 / 9; background: #000;
       border-radius: 12px; overflow: hidden; position: relative;
@@ -214,25 +208,22 @@
 </header>
 
 <main>
-  <!-- Painel Esquerdo: Roteiro, Visual, Imagens e Estúdio de Áudio -->
   <section class="panel">
-    <!-- Roteiro / Letra -->
     <div>
       <div style="display: flex; justify-content: space-between; align-items: center;">
         <label for="scriptInput">Letra da Música ou Roteiro (1 linha = 1 cena sincronizada):</label>
         <span class="tag-pill">Sync Automático Ativo</span>
       </div>
-      <textarea id="scriptInput" oninput="drawPreviewFrame(0, parseInt(document.getElementById('durationInput').value)||12)" placeholder="Escreva sua letra ou história...&#10;Dica: Use palavras como 'noite', 'chuva', 'fogo', 'amor', 'samurai' ou 'espaço' no modo Anime!">Sob o céu estrelado da noite de Tóquio
+      <textarea id="scriptInput" oninput="refreshPreview()" placeholder="Escreva sua letra ou história...&#10;Dica: Use [00:04] para marcar o tempo exato.">Sob o céu estrelado da noite de Tóquio
 As pétalas de cerejeira caem na chuva suave
 Minha voz ecoa com a força do fogo interior
 Transformando cada palavra em uma cena de anime!</textarea>
     </div>
 
-    <!-- Estilo Visual & Duração -->
     <div class="grid-2">
       <div>
         <label for="themeSelect">Modo Visual / Geração:</label>
-        <select id="themeSelect" onchange="drawPreviewFrame(0, parseInt(document.getElementById('durationInput').value)||12)">
+        <select id="themeSelect" onchange="refreshPreview()">
           <option value="anime">🌸 Vídeo de Anime (IA Cena por Texto/Áudio)</option>
           <option value="image_bg">🖼️ Usar Minhas Imagens Carregadas</option>
           <option value="minimal">🌑 Minimalista Escuro</option>
@@ -256,7 +247,6 @@ Transformando cada palavra em uma cena de anime!</textarea>
       </div>
     </div>
 
-    <!-- Upload de Imagens -->
     <div class="section-card">
       <div class="card-header">
         <span>🖼️ Carregar Imagens (Fundo ou Slideshow de Cenas)</span>
@@ -267,14 +257,12 @@ Transformando cada palavra em uma cena de anime!</textarea>
       <span id="imageStatus" style="font-size: 0.75rem; color: var(--text-muted);">Carregue 1 ou várias imagens para alternar automaticamente com a letra.</span>
     </div>
 
-    <!-- Estúdio de Áudio, Sincronização e Troca de Voz -->
     <div class="section-card">
       <div class="card-header">
         <span>🎙️ Estúdio de Áudio, Sync & Troca de Voz</span>
         <span style="font-size: 0.74rem; color: var(--success);">● Mixagem + Sync</span>
       </div>
 
-      <!-- 1. Upload de Áudio -->
       <div>
         <label for="audioUpload">1. Carregar Música ou Áudio (Sincroniza com a letra):</label>
         <div style="display: flex; gap: 0.5rem;">
@@ -284,7 +272,6 @@ Transformando cada palavra em uma cena de anime!</textarea>
         <audio id="uploadedAudioPlayer" controls style="display: none;"></audio>
       </div>
 
-      <!-- 2. Gravar Voz e Trocar Voz do Áudio -->
       <div>
         <label>2. Gravar Sua Voz (Para Narrar, Cantar ou Substituir Voz do Áudio):</label>
         <div class="mic-controls">
@@ -300,7 +287,6 @@ Transformando cada palavra em uma cena de anime!</textarea>
         <audio id="recordedVoicePlayer" controls style="display: none;"></audio>
       </div>
 
-      <!-- 3. Opções Extras -->
       <div class="grid-2" style="align-items: center;">
         <label class="checkbox-row">
           <input type="checkbox" id="ttsToggle">
@@ -331,7 +317,6 @@ Transformando cada palavra em uma cena de anime!</textarea>
     </div>
   </section>
 
-  <!-- Painel Direito: Preview Cinematográfico e Renderização -->
   <section class="panel">
     <div class="canvas-container">
       <canvas id="videoCanvas" width="1280" height="720"></canvas>
@@ -355,9 +340,9 @@ Transformando cada palavra em uma cena de anime!</textarea>
 
     <div class="section-card" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;">
       <strong style="color: #e2e8f0;">💡 Dicas Rápidas de Uso:</strong>
-      <span>1. <strong>Sincronização:</strong> Ao carregar um áudio, a duração ajusta sozinha e cada linha do texto aparece no tempo certo da música. Você também pode escrever <code>[00:04] Frase</code> para marcar o segundo exato.</span>
-      <span>2. <strong>Troca de Voz:</strong> Carregue uma música, grave sua voz cantando/falando e escolha <em>"Substituir voz do áudio pela minha voz"</em> para remover o vocal original e aplicar o seu.</span>
-      <span>3. <strong>Modo Anime:</strong> Escreva palavras como <em>noite, chuva, fogo, amor, ação, cidade</em> para mudar o cenário e as partículas de anime automaticamente!</span>
+      <span>1. <strong>Sincronização:</strong> Ao carregar um áudio, a duração ajusta sozinha e cada linha aparece no tempo da música. Use <code>[00:04] Frase</code> para marcar o segundo exato.</span>
+      <span>2. <strong>Troca de Voz:</strong> O filtro de redução vocal atenua frequências centrais da faixa base; para resultados de estúdio, use um instrumental (STEM) como base.</span>
+      <span>3. <strong>Modo Anime:</strong> Palavras como <em>noite, chuva, fogo, amor, ação</em> ou picos de energia do áudio alteram o cenário e as partículas.</span>
     </div>
   </section>
 </main>
@@ -370,7 +355,6 @@ Transformando cada palavra em uma cena de anime!</textarea>
   let animationFrameId = null;
   let startTime = 0;
 
-  // Áudio & Microfone
   let audioCtx = null;
   let analyserNode = null;
   let frequencyData = null;
@@ -383,14 +367,13 @@ Transformando cada palavra em uma cena de anime!</textarea>
   let isMicRecording = false;
   let lastSpokenSceneIndex = -1;
   let beatInterval = null;
+  let activeAudioElements = [];
 
-  // Imagens carregadas
   let loadedImages = [];
 
   const canvas = document.getElementById('videoCanvas');
   const ctx = canvas.getContext('2d');
 
-  // Partículas para efeitos visuais e anime
   const particles = Array.from({ length: 55 }, () => ({
     x: Math.random(),
     y: Math.random(),
@@ -400,6 +383,10 @@ Transformando cada palavra em uma cena de anime!</textarea>
     angle: Math.random() * Math.PI * 2,
     spin: (Math.random() - 0.5) * 0.05
   }));
+
+  function refreshPreview() {
+    drawPreviewFrame(0, parseInt(document.getElementById('durationInput').value) || 12);
+  }
 
   function setPlan(plan) {
     currentPlan = plan;
@@ -436,7 +423,7 @@ Transformando cada palavra em uma cena de anime!</textarea>
       ? `• <strong>Plano Premier:</strong> Até 1h (3600s), Full HD 1080p, sem marca d'água, todos os temas e batidas.`
       : `• <strong>Plano Básico:</strong> Modo Anime, Upload de Imagens, Sync de Letra e Troca de Voz incluídos (até 60s).`;
 
-    drawPreviewFrame(0, parseInt(durationInput.value) || 12);
+    refreshPreview();
   }
 
   function setDuration(sec) {
@@ -478,8 +465,6 @@ Transformando cada palavra em uma cena de anime!</textarea>
     document.getElementById('timerText').textContent = `${formatTime(elapsed)} / ${formatTime(total)}`;
   }
 
-  /* ================= UPLOAD DE IMAGENS ================= */
-
   function handleImageUpload(event) {
     const files = Array.from(event.target.files);
     if (!files.length) return;
@@ -498,7 +483,7 @@ Transformando cada palavra em uma cena de anime!</textarea>
         if (loadedCount === files.length) {
           document.getElementById('themeSelect').value = 'image_bg';
           document.getElementById('imageStatus').textContent = `✅ ${loadedImages.length} imagem(ns) carregada(s) e sincronizada(s) com as cenas!`;
-          drawPreviewFrame(0, parseInt(document.getElementById('durationInput').value) || 12);
+          refreshPreview();
         }
       };
       img.src = url;
@@ -517,10 +502,8 @@ Transformando cada palavra em uma cena de anime!</textarea>
     if (document.getElementById('themeSelect').value === 'image_bg') {
       document.getElementById('themeSelect').value = 'anime';
     }
-    drawPreviewFrame(0, parseInt(document.getElementById('durationInput').value) || 12);
+    refreshPreview();
   }
-
-  /* ================= UPLOAD DE ÁUDIO & SINCRONIZAÇÃO ================= */
 
   function handleAudioUpload(event) {
     const file = event.target.files[0];
@@ -552,8 +535,6 @@ Transformando cada palavra em uma cena de anime!</textarea>
     uploadedAudioDuration = 0;
     document.getElementById('syncModeLabel').textContent = 'Auto-Sync';
   }
-
-  /* ================= GRAVAÇÃO DE VOZ ================= */
 
   async function toggleMicRecording() {
     const btn = document.getElementById('btnRecordMic');
@@ -603,8 +584,6 @@ Transformando cada palavra em uma cena de anime!</textarea>
     document.getElementById('micStatus').textContent = 'Gravação removida.';
   }
 
-  /* ================= PARSER DE LETRA SINCRONIZADA (LRC OU AUTOMÁTICO) ================= */
-
   function parseSynchronizedScenes(totalSec) {
     const raw = document.getElementById('scriptInput').value.trim();
     if (!raw) return [{ text: "Digite sua letra ou roteiro...", start: 0, end: totalSec }];
@@ -615,10 +594,10 @@ Transformando cada palavra em uma cena de anime!</textarea>
 
     if (hasTimestamps) {
       const parsed = [];
-      lines.forEach((line, idx) => {
+      lines.forEach(line => {
         const match = line.match(timeRegex);
         if (match) {
-          const sec = parseInt(match[1]) * 60 + parseInt(match[2]);
+          const sec = parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
           parsed.push({ text: match[3] || "...", start: sec, end: totalSec });
         } else {
           const prevStart = parsed.length ? parsed[parsed.length - 1].start + 2 : 0;
@@ -626,12 +605,11 @@ Transformando cada palavra em uma cena de anime!</textarea>
         }
       });
       for (let i = 0; i < parsed.length - 1; i++) {
-        parsed[i].end = parsed[i + 1].start;
+        parsed[i].end = Math.max(parsed[i].start + 0.5, parsed[i + 1].start);
       }
       return parsed;
     }
 
-    // Distribuição proporcional ao tamanho de cada frase (mais natural para músicas)
     const totalChars = lines.reduce((acc, l) => acc + Math.max(l.length, 6), 0);
     let cursor = 0;
     return lines.map(line => {
@@ -642,8 +620,6 @@ Transformando cada palavra em uma cena de anime!</textarea>
       return item;
     });
   }
-
-  /* ================= MIXAGEM E TROCA DE VOZ (WEB AUDIO API) ================= */
 
   function setupMixedAudioStream() {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -656,10 +632,9 @@ Transformando cada palavra em uma cena de anime!</textarea>
     analyserNode.connect(audioCtx.destination);
 
     let hasAnyAudio = false;
-    const activeElements = [];
+    const elements = [];
     const voiceMode = document.getElementById('voiceModeSelect').value;
 
-    // 1. Áudio Carregado (Música/Base)
     if (uploadedAudioURL) {
       const upAudio = new Audio(uploadedAudioURL);
       upAudio.loop = true;
@@ -667,12 +642,11 @@ Transformando cada palavra em uma cena de anime!</textarea>
       const upGain = audioCtx.createGain();
 
       if (recordedVoiceURL && voiceMode === 'replace') {
-        // Filtro de Redução Vocal (Remove frequências centrais da voz humana 300Hz - 3400Hz)
         const vocalCutLow = audioCtx.createBiquadFilter();
         vocalCutLow.type = 'peaking';
         vocalCutLow.frequency.value = 1100;
         vocalCutLow.Q.value = 0.7;
-        vocalCutLow.gain.value = -24; // Corta drasticamente o vocal original
+        vocalCutLow.gain.value = -24;
 
         const vocalCutHigh = audioCtx.createBiquadFilter();
         vocalCutHigh.type = 'peaking';
@@ -692,11 +666,10 @@ Transformando cada palavra em uma cena de anime!</textarea>
       }
 
       upAudio.play();
-      activeElements.push(upAudio);
+      elements.push(upAudio);
       hasAnyAudio = true;
     }
 
-    // 2. Voz Gravada (Substituição, Narração ou Modo Música)
     if (recordedVoiceURL) {
       const voiceAudio = new Audio(recordedVoiceURL);
       voiceAudio.loop = (voiceMode === 'music');
@@ -705,13 +678,11 @@ Transformando cada palavra em uma cena de anime!</textarea>
       const voiceGain = audioCtx.createGain();
       voiceGain.gain.value = 1.35;
 
-      // Compressor para deixar a voz gravada encorpada e profissional
       const compressor = audioCtx.createDynamicsCompressor();
       compressor.threshold.value = -20;
       compressor.ratio.value = 4;
 
       if (voiceMode === 'music' || voiceMode === 'replace') {
-        // Adiciona leve ambiência/eco para encaixar a nova voz na música
         const delay = audioCtx.createDelay();
         delay.delayTime.value = voiceMode === 'music' ? 0.28 : 0.14;
         const feedback = audioCtx.createGain();
@@ -734,11 +705,10 @@ Transformando cada palavra em uma cena de anime!</textarea>
       }
 
       voiceAudio.play();
-      activeElements.push(voiceAudio);
+      elements.push(voiceAudio);
       hasAnyAudio = true;
     }
 
-    // 3. Trilha Sintetizada Extra
     const synthChoice = document.getElementById('synthMusicSelect').value;
     if (synthChoice === 'ambient') {
       startAmbientChord(analyserNode);
@@ -750,12 +720,12 @@ Transformando cada palavra em uma cena de anime!</textarea>
 
     return {
       audioTrack: hasAnyAudio ? dest.stream.getAudioTracks()[0] : null,
-      activeElements
+      activeElements: elements
     };
   }
 
   function startAmbientChord(targetNode) {
-    const freqs = [146.83, 220.00, 261.63, 329.63]; // Ré menor 9 (estilo Anime emocional)
+    const freqs = [146.83, 220.00, 261.63, 329.63];
     freqs.forEach(f => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -808,43 +778,31 @@ Transformando cada palavra em uma cena de anime!</textarea>
     window.speechSynthesis.speak(utterance);
   }
 
-  /* ================= MOTOR VISUAL DE ANIME & IMAGENS ================= */
-
   function detectAnimeMood(text, audioEnergy) {
     const t = text.toLowerCase();
     if (/(fogo|luta|batalha|força|poder|samurai|guerra|energia|ação)/.test(t) || audioEnergy > 165) return 'action';
     if (/(chuva|lágrima|triste|saudade|dor|solidão|mar|água)/.test(t)) return 'rain';
     if (/(amor|cerejeira|sakura|flor|sonho|coração|paixão|doce)/.test(t)) return 'sakura';
-    return 'night'; // Céu estrelado de Tóquio padrão
+    return 'night';
   }
 
   function drawAnimeScene(w, h, text, elapsedSec, audioEnergy) {
     const mood = detectAnimeMood(text, audioEnergy);
     const pulse = 1 + (audioEnergy / 255) * 0.08;
 
-    // 1. Céu / Atmosfera Anime
     const sky = ctx.createLinearGradient(0, 0, 0, h);
     if (mood === 'action') {
-      sky.addColorStop(0, '#450a0a');
-      sky.addColorStop(0.55, '#b91c1c');
-      sky.addColorStop(1, '#f59e0b');
+      sky.addColorStop(0, '#450a0a'); sky.addColorStop(0.55, '#b91c1c'); sky.addColorStop(1, '#f59e0b');
     } else if (mood === 'rain') {
-      sky.addColorStop(0, '#090d16');
-      sky.addColorStop(0.6, '#1e293b');
-      sky.addColorStop(1, '#334155');
+      sky.addColorStop(0, '#090d16'); sky.addColorStop(0.6, '#1e293b'); sky.addColorStop(1, '#334155');
     } else if (mood === 'sakura') {
-      sky.addColorStop(0, '#3b0764');
-      sky.addColorStop(0.55, '#be185d');
-      sky.addColorStop(1, '#fbcfe8');
+      sky.addColorStop(0, '#3b0764'); sky.addColorStop(0.55, '#be185d'); sky.addColorStop(1, '#fbcfe8');
     } else {
-      sky.addColorStop(0, '#050816');
-      sky.addColorStop(0.55, '#1e1b4b');
-      sky.addColorStop(1, '#312e81');
+      sky.addColorStop(0, '#050816'); sky.addColorStop(0.55, '#1e1b4b'); sky.addColorStop(1, '#312e81');
     }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // 2. Lua Gigante / Sol de Anime no horizonte
     ctx.save();
     const moonX = w * 0.72;
     const moonY = h * 0.32;
@@ -857,14 +815,12 @@ Transformando cada palavra em uma cena de anime!</textarea>
     ctx.fill();
     ctx.restore();
 
-    // 3. Horizonte / Cidade Silhueta estilo Anime
     ctx.fillStyle = 'rgba(7, 10, 20, 0.88)';
     const buildingCount = 18;
     const bw = w / buildingCount;
     for (let i = 0; i < buildingCount; i++) {
       const bh = ((Math.sin(i * 2.3) + 1.5) * 0.14) * h;
       ctx.fillRect(i * bw, h - bh - h * 0.08, bw + 2, bh + h * 0.08);
-      // Janelas acesas
       ctx.fillStyle = mood === 'action' ? 'rgba(251, 191, 36, 0.35)' : 'rgba(147, 197, 253, 0.3)';
       if (i % 2 === 0) {
         ctx.fillRect(i * bw + bw * 0.25, h - bh + 15, bw * 0.18, 12);
@@ -873,22 +829,18 @@ Transformando cada palavra em uma cena de anime!</textarea>
       ctx.fillStyle = 'rgba(7, 10, 20, 0.88)';
     }
 
-    // 4. Silhueta de Personagem Anime (Protagonista olhando o horizonte)
     const charX = w * 0.22;
     const charBaseY = h * 0.92;
     const sway = Math.sin(elapsedSec * 2.5) * 4;
     ctx.fillStyle = '#030712';
-    // Cabeça e cabelo espetado anime
     ctx.beginPath();
     ctx.arc(charX, charBaseY - h * 0.26, w * 0.026, 0, Math.PI * 2);
     ctx.fill();
-    // Mechas de cabelo ao vento
     ctx.beginPath();
     ctx.moveTo(charX - w * 0.02, charBaseY - h * 0.28);
     ctx.lineTo(charX - w * 0.055 + sway, charBaseY - h * 0.25);
     ctx.lineTo(charX - w * 0.015, charBaseY - h * 0.24);
     ctx.fill();
-    // Capa / Casaco esvoaçante
     ctx.beginPath();
     ctx.moveTo(charX - w * 0.02, charBaseY - h * 0.23);
     ctx.lineTo(charX + w * 0.02, charBaseY - h * 0.23);
@@ -897,10 +849,33 @@ Transformando cada palavra em uma cena de anime!</textarea>
     ctx.closePath();
     ctx.fill();
 
-    // Brilho nos olhos estilo anime
     ctx.fillStyle = mood === 'action' ? '#facc15' : '#38bdf8';
     ctx.fillRect(charX + w * 0.01, charBaseY - h * 0.265, 7, 3);
 
-    // 5. Partículas Dinâmicas (Pétalas de Sakura, Chuva, Faíscas ou Estrelas)
     particles.forEach(p => {
       if (mood === 'rain') {
+        p.y = (p.y + 0.025) % 1;
+        p.x = (p.x - 0.004 + 1) % 1;
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(p.x * w, p.y * h);
+        ctx.lineTo(p.x * w - 6, p.y * h + 22);
+        ctx.stroke();
+      } else if (mood === 'sakura') {
+        p.y = (p.y + p.vy) % 1;
+        p.x = (p.x + Math.sin(elapsedSec * 2 + p.angle) * 0.002 + 1) % 1;
+        p.angle += p.spin;
+        ctx.save();
+        ctx.translate(p.x * w, p.y * h);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = 'rgba(251, 207, 232, 0.85)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * 1.8, p.r * 0.9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (mood === 'action') {
+        p.y = (p.y - p.vy * 2.2 + 1) % 1;
+        ctx.fillStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, p.r * 0.9, 0, Math.
