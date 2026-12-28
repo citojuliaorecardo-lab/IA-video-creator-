@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Text2Video Studio — Básico & Premier</title>
+  <title>Text2Video Studio — Áudio, Voz & Música</title>
   <style>
     :root {
       --bg-dark: #0f172a;
       --bg-panel: #1e293b;
+      --bg-card: #0f172a;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --primary: #3b82f6;
@@ -15,6 +16,7 @@
       --premier-glow: rgba(245, 158, 11, 0.3);
       --danger: #ef4444;
       --success: #10b981;
+      --purple: #8b5cf6;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
@@ -48,8 +50,8 @@
 
     .plan-controls { display: flex; gap: 0.5rem; }
     button {
-      cursor: pointer; border: none; border-radius: 8px; padding: 0.6rem 1.2rem;
-      font-weight: 600; transition: all 0.2s; font-size: 0.9rem;
+      cursor: pointer; border: none; border-radius: 8px; padding: 0.6rem 1rem;
+      font-weight: 600; transition: all 0.2s; font-size: 0.88rem;
     }
     .btn-basic { background: #334155; color: white; }
     .btn-basic.active { outline: 2px solid var(--primary); background: #1d4ed8; }
@@ -59,49 +61,82 @@
     /* Main Layout */
     main {
       display: grid;
-      grid-template-columns: 1fr 1.2fr;
+      grid-template-columns: 1.1fr 1.1fr;
       gap: 1.5rem;
       padding: 1.5rem 2rem;
       flex: 1;
     }
 
-    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
 
     .panel {
       background: var(--bg-panel);
       border-radius: 12px;
-      padding: 1.5rem;
+      padding: 1.4rem;
       border: 1px solid #334155;
       display: flex;
       flex-direction: column;
-      gap: 1.2rem;
+      gap: 1.1rem;
     }
 
-    label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 0.4rem; }
+    label { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 0.35rem; }
 
     textarea {
-      width: 100%; height: 150px; background: #0f172a; color: white;
+      width: 100%; height: 115px; background: var(--bg-card); color: white;
       border: 1px solid #334155; border-radius: 8px; padding: 0.8rem;
       resize: vertical; font-size: 0.95rem; line-height: 1.5;
     }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
 
-    input[type="number"], select {
-      width: 100%; background: #0f172a; color: white; border: 1px solid #334155;
-      padding: 0.6rem; border-radius: 8px; font-size: 0.95rem;
+    input[type="number"], select, input[type="file"] {
+      width: 100%; background: var(--bg-card); color: white; border: 1px solid #334155;
+      padding: 0.55rem; border-radius: 8px; font-size: 0.9rem;
     }
 
-    .time-presets { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.4rem; }
+    .time-presets { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.4rem; }
     .preset-btn {
-      background: #0f172a; color: var(--text-muted); padding: 0.3rem 0.6rem;
+      background: var(--bg-card); color: var(--text-muted); padding: 0.25rem 0.55rem;
       font-size: 0.75rem; border: 1px solid #334155;
     }
     .preset-btn:hover { color: white; border-color: var(--primary); }
 
-    .premier-lock {
-      font-size: 0.75rem; color: var(--premier); margin-top: 0.25rem; display: none;
+    .premier-lock { font-size: 0.75rem; color: var(--premier); margin-top: 0.25rem; display: none; }
+
+    /* Audio Studio Box */
+    .audio-studio {
+      background: var(--bg-card);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
     }
+    .audio-studio-title {
+      font-size: 0.9rem; font-weight: 700; color: #e2e8f0;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .checkbox-row {
+      display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #cbd5e1; cursor: pointer;
+    }
+    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+    .mic-controls {
+      display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;
+    }
+    .btn-rec { background: var(--danger); color: white; }
+    .btn-rec.recording { animation: pulse 1.2s infinite; }
+    .btn-clear { background: #334155; color: #cbd5e1; font-size: 0.8rem; padding: 0.5rem 0.8rem; }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    audio { width: 100%; height: 34px; margin-top: 0.3rem; border-radius: 6px; }
 
     /* Preview Area */
     .canvas-container {
@@ -112,23 +147,23 @@
     canvas { width: 100%; height: 100%; display: block; }
 
     .progress-bar-bg {
-      width: 100%; height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden;
+      width: 100%; height: 10px; background: var(--bg-card); border-radius: 999px; overflow: hidden;
     }
     .progress-bar-fill {
       height: 100%; width: 0%; background: var(--primary); transition: width 0.1s linear;
     }
 
-    .action-bar { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
-    .btn-generate { background: var(--success); color: #000; font-size: 1rem; padding: 0.8rem 1.5rem; flex: 1; }
+    .action-bar { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
+    .btn-generate { background: var(--success); color: #000; font-size: 1rem; padding: 0.8rem 1.4rem; flex: 1; }
     .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-stop { background: var(--danger); color: white; display: none; }
     .btn-download {
       background: var(--primary); color: white; text-decoration: none;
-      padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600; display: none; text-align: center;
+      padding: 0.8rem 1.4rem; border-radius: 8px; font-weight: 600; display: none; text-align: center;
     }
 
     .status-text { font-size: 0.85rem; color: var(--text-muted); }
-    .feature-list { font-size: 0.8rem; color: var(--text-muted); list-style: none; display: grid; gap: 0.3rem; }
+    .feature-list { font-size: 0.78rem; color: var(--text-muted); list-style: none; }
   </style>
 </head>
 <body>
@@ -148,35 +183,84 @@
   <!-- Painel de Configuração -->
   <section class="panel">
     <div>
-      <label for="scriptInput">Roteiro do Vídeo (cada parágrafo ou frase vira uma cena):</label>
-      <textarea id="scriptInput" placeholder="Digite seu texto aqui...">Bem-vindo ao futuro da criação de vídeos.
-Transforme qualquer texto em apresentações visuais dinâmicas.
-Escolha durações de 1 segundo até 1 hora inteira.
-Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
+      <label for="scriptInput">Roteiro do Vídeo (cada linha vira uma cena):</label>
+      <textarea id="scriptInput" placeholder="Digite seu texto aqui...">Bem-vindo ao novo Text2Video Studio com som.
+Agora você pode carregar suas músicas favoritas.
+Gravar sua própria voz para narrar o texto.
+Ou transformar sua voz em música com batida e eco!</textarea>
     </div>
 
     <div class="grid-2">
       <div>
         <label for="durationInput">Duração Total (Segundos):</label>
-        <input type="number" id="durationInput" min="1" max="60" value="10" onchange="validateDuration()">
+        <input type="number" id="durationInput" min="1" max="60" value="12" onchange="validateDuration()">
         <div class="time-presets">
-          <button class="preset-btn" onclick="setDuration(1)">1s</button>
+          <button class="preset-btn" onclick="setDuration(5)">5s</button>
           <button class="preset-btn" onclick="setDuration(15)">15s</button>
           <button class="preset-btn" onclick="setDuration(60)">1 min</button>
           <button class="preset-btn" onclick="setDuration(600)">10 min ⭐</button>
           <button class="preset-btn" onclick="setDuration(3600)">1 Hora ⭐</button>
         </div>
-        <div id="durationWarning" class="premier-lock">⚠️ Limite da Versão Básica: 60s. Mude para Premier para até 3600s (1h).</div>
+        <div id="durationWarning" class="premier-lock">⚠️ Limite Básico: 60s. Use Premier para até 1 hora.</div>
       </div>
 
       <div>
         <label for="themeSelect">Estilo Visual:</label>
-        <select id="themeSelect">
+        <select id="themeSelect" onchange="drawPreviewFrame(0, 10)">
           <option value="minimal">Minimalista Escuro (Básico)</option>
           <option value="corporate">Azul Corporativo (Básico)</option>
           <option value="cyber" disabled>Neon Cyber + Partículas (Premier ⭐)</option>
           <option value="sunset" disabled>Cinema Dourado + Partículas (Premier ⭐)</option>
         </select>
+      </div>
+    </div>
+
+    <!-- Estúdio de Áudio e Voz -->
+    <div class="audio-studio">
+      <div class="audio-studio-title">
+        <span>🎙️ Estúdio de Áudio, Voz & Música</span>
+        <span style="font-size: 0.72rem; color: var(--success);">Mixagem no Vídeo Ativa</span>
+      </div>
+
+      <!-- 1. Upload de Áudio -->
+      <div>
+        <label for="audioUpload">1. Carregar Música ou Áudio (MP3, WAV, OGG):</label>
+        <div style="display: flex; gap: 0.5rem;">
+          <input type="file" id="audioUpload" accept="audio/*" onchange="handleAudioUpload(event)">
+          <button class="btn-clear" onclick="clearUploadedAudio()" title="Remover áudio">✖</button>
+        </div>
+        <audio id="uploadedAudioPlayer" controls style="display: none;"></audio>
+      </div>
+
+      <!-- 2. Gravar Voz -->
+      <div>
+        <label>2. Gravar Sua Voz (Narração ou Canto):</label>
+        <div class="mic-controls">
+          <button id="btnRecordMic" class="btn-rec" onclick="toggleMicRecording()">🎤 Gravar Voz</button>
+          <select id="voiceModeSelect" style="flex: 1;">
+            <option value="narration">🗣️ Usar voz para Narrar o texto</option>
+            <option value="music">🎵 Transformar voz em Música (Eco + Batida)</option>
+          </select>
+          <button class="btn-clear" onclick="clearRecordedVoice()" title="Apagar gravação">✖</button>
+        </div>
+        <span id="micStatus" style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.25rem;">Nenhuma voz gravada ainda.</span>
+        <audio id="recordedVoicePlayer" controls style="display: none;"></audio>
+      </div>
+
+      <!-- 3. Leitura Automática e Trilha -->
+      <div class="grid-2" style="align-items: center;">
+        <label class="checkbox-row">
+          <input type="checkbox" id="ttsToggle" checked>
+          <span>🔊 Ler texto em voz alta (Narrador IA)</span>
+        </label>
+
+        <div>
+          <select id="synthMusicSelect">
+            <option value="none">Sem trilha sintetizada extra</option>
+            <option value="ambient">🎹 Trilha Ambiente Suave</option>
+            <option value="beat" disabled>🥁 Batida Musical Lo-Fi (Premier ⭐)</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -188,19 +272,12 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
           <option value="1920x1080" disabled>Full HD 1080p (Premier ⭐)</option>
         </select>
       </div>
-
-      <div>
-        <label for="audioToggle">Áudio Ambiente Sintetizado:</label>
-        <select id="audioToggle">
-          <option value="none">Sem Áudio (Básico)</option>
-          <option value="ambient" disabled>Trilha Ambiente Suave (Premier ⭐)</option>
-        </select>
+      <div style="display: flex; align-items: flex-end;">
+        <ul class="feature-list" id="planSummary">
+          <li>• <strong>Plano Básico:</strong> Até 60s, 720p, upload de áudio e gravação de voz incluídos.</li>
+        </ul>
       </div>
     </div>
-
-    <ul class="feature-list" id="planSummary">
-      <li>• <strong>Plano Atual (Básico):</strong> Duração 1s–60s, 720p, com marca d'água.</li>
-    </ul>
   </section>
 
   <!-- Painel de Preview e Renderização -->
@@ -211,8 +288,8 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
 
     <div>
       <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
-        <span class="status-text" id="statusText">Pronto para gerar.</span>
-        <span class="status-text" id="timerText">00:00 / 00:10</span>
+        <span class="status-text" id="statusText">Pronto para gerar vídeo com áudio.</span>
+        <span class="status-text" id="timerText">00:00 / 00:12</span>
       </div>
       <div class="progress-bar-bg">
         <div class="progress-bar-fill" id="progressFill"></div>
@@ -220,9 +297,9 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
     </div>
 
     <div class="action-bar">
-      <button id="btnGenerate" class="btn-generate" onclick="startGeneration()">▶ Gerar Vídeo</button>
-      <button id="btnStop" class="btn-stop" onclick="stopGeneration()">⏹ Parar e Salvar Agora</button>
-      <a id="btnDownload" class="btn-download" download="video-gerado.webm">⬇ Baixar Vídeo (.webm)</a>
+      <button id="btnGenerate" class="btn-generate" onclick="startGeneration()">▶ Gerar Vídeo com Áudio</button>
+      <button id="btnStop" class="btn-stop" onclick="stopGeneration()">⏹ Parar e Salvar</button>
+      <a id="btnDownload" class="btn-download" download="video-com-audio.webm">⬇ Baixar Vídeo (.webm)</a>
     </div>
   </section>
 </main>
@@ -233,13 +310,24 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
   let mediaRecorder = null;
   let recordedChunks = [];
   let animationFrameId = null;
-  let audioCtx = null;
   let startTime = 0;
+
+  // Áudio & Microfone
+  let audioCtx = null;
+  let analyserNode = null;
+  let frequencyData = null;
+  let uploadedAudioURL = null;
+  let recordedVoiceURL = null;
+
+  let micRecorder = null;
+  let micChunks = [];
+  let isMicRecording = false;
+  let lastSpokenSceneIndex = -1;
+  let beatInterval = null;
 
   const canvas = document.getElementById('videoCanvas');
   const ctx = canvas.getContext('2d');
 
-  // Partículas para o modo Premier
   const particles = Array.from({ length: 45 }, () => ({
     x: Math.random(),
     y: Math.random(),
@@ -263,8 +351,7 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
     durationInput.max = isPremier ? 3600 : 60;
     validateDuration();
 
-    // Desbloquear opções Premier
-    document.querySelectorAll('#themeSelect option, #resolutionSelect option, #audioToggle option').forEach(opt => {
+    document.querySelectorAll('#themeSelect option, #resolutionSelect option, #synthMusicSelect option').forEach(opt => {
       if (opt.textContent.includes('Premier')) {
         opt.disabled = !isPremier;
       }
@@ -273,18 +360,19 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
     if (!isPremier) {
       document.getElementById('themeSelect').value = 'minimal';
       document.getElementById('resolutionSelect').value = '1280x720';
-      document.getElementById('audioToggle').value = 'none';
+      if (document.getElementById('synthMusicSelect').value === 'beat') {
+        document.getElementById('synthMusicSelect').value = 'ambient';
+      }
     } else {
       document.getElementById('themeSelect').value = 'cyber';
       document.getElementById('resolutionSelect').value = '1920x1080';
-      document.getElementById('audioToggle').value = 'ambient';
     }
 
     document.getElementById('planSummary').innerHTML = isPremier
-      ? `<li>• <strong>Plano Premier Ativo:</strong> Duração de 1s até 1 hora (3600s), Full HD 1080p, sem marca d'água, partículas e áudio ambiente.</li>`
-      : `<li>• <strong>Plano Básico Ativo:</strong> Duração 1s–60s, HD 720p, marca d'água inclusa.</li>`;
+      ? `<li>• <strong>Plano Premier:</strong> Até 1h (3600s), Full HD 1080p, sem marca d'água, batidas musicais e mixagem completa.</li>`
+      : `<li>• <strong>Plano Básico:</strong> Até 60s, 720p, upload de áudio e gravação de voz incluídos.</li>`;
 
-    drawPreviewFrame(0, 10);
+    drawPreviewFrame(0, parseInt(durationInput.value) || 12);
   }
 
   function setDuration(sec) {
@@ -306,9 +394,7 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
     if (val < 1) val = 1;
     if (val > max) {
       val = max;
-      if (currentPlan === 'basic') {
-        document.getElementById('durationWarning').style.display = 'block';
-      }
+      if (currentPlan === 'basic') document.getElementById('durationWarning').style.display = 'block';
     } else {
       document.getElementById('durationWarning').style.display = 'none';
     }
@@ -330,6 +416,231 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
     document.getElementById('timerText').textContent = `${formatTime(elapsed)} / ${formatTime(total)}`;
   }
 
+  /* ================= FUNÇÕES DE UPLOAD E GRAVAÇÃO DE VOZ ================= */
+
+  function handleAudioUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (uploadedAudioURL) URL.revokeObjectURL(uploadedAudioURL);
+    uploadedAudioURL = URL.createObjectURL(file);
+
+    const player = document.getElementById('uploadedAudioPlayer');
+    player.src = uploadedAudioURL;
+    player.style.display = 'block';
+
+    // Ajustar duração automaticamente se o áudio carregado couber no plano
+    player.onloadedmetadata = () => {
+      const audioDur = Math.ceil(player.duration);
+      const max = currentPlan === 'premier' ? 3600 : 60;
+      if (audioDur > 0 && audioDur <= max) {
+        document.getElementById('durationInput').value = audioDur;
+        updateTimerDisplay(0, audioDur);
+      }
+    };
+  }
+
+  function clearUploadedAudio() {
+    document.getElementById('audioUpload').value = '';
+    const player = document.getElementById('uploadedAudioPlayer');
+    player.pause();
+    player.style.display = 'none';
+    uploadedAudioURL = null;
+  }
+
+  async function toggleMicRecording() {
+    const btn = document.getElementById('btnRecordMic');
+    const status = document.getElementById('micStatus');
+
+    if (!isMicRecording) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micChunks = [];
+        micRecorder = new MediaRecorder(stream);
+
+        micRecorder.ondataavailable = (e) => {
+          if (e.data.size > 0) micChunks.push(e.data);
+        };
+
+        micRecorder.onstop = () => {
+          const blob = new Blob(micChunks, { type: 'audio/webm' });
+          if (recordedVoiceURL) URL.revokeObjectURL(recordedVoiceURL);
+          recordedVoiceURL = URL.createObjectURL(blob);
+
+          const player = document.getElementById('recordedVoicePlayer');
+          player.src = recordedVoiceURL;
+          player.style.display = 'block';
+          status.textContent = '✅ Voz gravada! Pronta para juntar ao vídeo.';
+          stream.getTracks().forEach(t => t.stop());
+        };
+
+        micRecorder.start();
+        isMicRecording = true;
+        btn.textContent = '⏹ Parar Gravação';
+        btn.classList.add('recording');
+        status.textContent = '🔴 Gravando microfone... Fale ou cante agora!';
+      } catch (err) {
+        alert('Não foi possível acessar o microfone. Verifique as permissões do navegador.');
+      }
+    } else {
+      micRecorder.stop();
+      isMicRecording = false;
+      btn.textContent = '🎤 Gravar Novamente';
+      btn.classList.remove('recording');
+    }
+  }
+
+  function clearRecordedVoice() {
+    const player = document.getElementById('recordedVoicePlayer');
+    player.pause();
+    player.style.display = 'none';
+    recordedVoiceURL = null;
+    document.getElementById('micStatus').textContent = 'Gravação removida.';
+  }
+
+  /* ================= LEITURA DE TEXTO (TTS) ================= */
+
+  function speakText(text) {
+    if (!document.getElementById('ttsToggle').checked || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'pt-BR';
+    utterance.rate = 1.05;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  /* ================= MIXAGEM DE ÁUDIO PARA O VÍDEO ================= */
+
+  function setupMixedAudioStream() {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const dest = audioCtx.createMediaStreamDestination();
+
+    // Analisador para desenhar ondas sonoras no vídeo
+    analyserNode = audioCtx.createAnalyser();
+    analyserNode.fftSize = 64;
+    frequencyData = new Uint8Array(analyserNode.frequencyBinCount);
+    analyserNode.connect(dest);
+    analyserNode.connect(audioCtx.destination); // Permite ouvir enquanto grava
+
+    let hasAnyAudio = false;
+    const activeElements = [];
+
+    // 1. Conectar Áudio Carregado (Upload)
+    if (uploadedAudioURL) {
+      const upAudio = new Audio(uploadedAudioURL);
+      upAudio.loop = true;
+      const upSource = audioCtx.createMediaElementSource(upAudio);
+      const upGain = audioCtx.createGain();
+      upGain.gain.value = recordedVoiceURL ? 0.45 : 0.9; // Abaixa o fundo se houver voz gravada
+      upSource.connect(upGain);
+      upGain.connect(analyserNode);
+      upAudio.play();
+      activeElements.push(upAudio);
+      hasAnyAudio = true;
+    }
+
+    // 2. Conectar Voz Gravada (Narração ou Modo Música)
+    if (recordedVoiceURL) {
+      const voiceAudio = new Audio(recordedVoiceURL);
+      const voiceMode = document.getElementById('voiceModeSelect').value;
+      voiceAudio.loop = (voiceMode === 'music'); // Repete se for modo música
+
+      const voiceSource = audioCtx.createMediaElementSource(voiceAudio);
+      const voiceGain = audioCtx.createGain();
+      voiceGain.gain.value = 1.2;
+
+      if (voiceMode === 'music') {
+        // Efeito Musical: Delay (Eco) + Filtro Harmonizador + Acorde de fundo
+        const delay = audioCtx.createDelay();
+        delay.delayTime.value = 0.28;
+        const feedback = audioCtx.createGain();
+        feedback.gain.value = 0.35;
+
+        delay.connect(feedback);
+        feedback.connect(delay);
+
+        voiceSource.connect(voiceGain);
+        voiceSource.connect(delay);
+        delay.connect(voiceGain);
+        voiceGain.connect(analyserNode);
+
+        startMusicalBackingTrack(analyserNode);
+      } else {
+        // Modo Narração limpa
+        voiceSource.connect(voiceGain);
+        voiceGain.connect(analyserNode);
+      }
+
+      voiceAudio.play();
+      activeElements.push(voiceAudio);
+      hasAnyAudio = true;
+    }
+
+    // 3. Trilha Sintetizada Extra
+    const synthChoice = document.getElementById('synthMusicSelect').value;
+    if (synthChoice === 'ambient') {
+      startAmbientChord(analyserNode);
+      hasAnyAudio = true;
+    } else if (synthChoice === 'beat') {
+      startMusicalBackingTrack(analyserNode);
+      hasAnyAudio = true;
+    }
+
+    return {
+      audioTrack: hasAnyAudio ? dest.stream.getAudioTracks()[0] : null,
+      activeElements
+    };
+  }
+
+  function startAmbientChord(targetNode) {
+    const freqs = [130.81, 196.00, 246.94, 293.66]; // Dó maior 9
+    freqs.forEach(f => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      gain.gain.value = 0.035;
+      osc.connect(gain);
+      gain.connect(targetNode);
+      osc.start();
+    });
+  }
+
+  function startMusicalBackingTrack(targetNode) {
+    // Acorde suave + batida rítmica a cada 500ms (120 BPM)
+    startAmbientChord(targetNode);
+    let step = 0;
+    beatInterval = setInterval(() => {
+      if (!audioCtx || audioCtx.state === 'closed') return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      if (step % 2 === 0) {
+        // Bumbo suave (Kick)
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(40, now + 0.15);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      } else {
+        // Nota melódica aguda
+        const notes = [523.25, 659.25, 587.33, 493.88];
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(notes[step % notes.length], now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+      }
+
+      osc.connect(gain);
+      gain.connect(targetNode);
+      osc.start(now);
+      osc.stop(now + 0.26);
+      step++;
+    }, 500);
+  }
+
+  /* ================= RENDERIZAÇÃO VISUAL DO VÍDEO ================= */
+
   function getScenes() {
     const raw = document.getElementById('scriptInput').value.trim();
     if (!raw) return ["Digite um texto para gerar seu vídeo."];
@@ -343,8 +654,7 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
 
     for (let n = 0; n < words.length; n++) {
       const testLine = line + words[n] + ' ';
-      const metrics = context.measureText(testLine);
-      if (metrics.width > maxWidth && n > 0) {
+      if (context.measureText(testLine).width > maxWidth && n > 0) {
         lines.push(line);
         line = words[n] + ' ';
       } else {
@@ -365,14 +675,19 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
     const theme = document.getElementById('themeSelect').value;
     const scenes = getScenes();
 
-    // Calcular cena atual
     const progress = Math.min(elapsedSec / totalSec, 0.9999);
     const sceneIndex = Math.floor(progress * scenes.length);
     const sceneDuration = totalSec / scenes.length;
     const sceneProgress = (elapsedSec % sceneDuration) / sceneDuration;
     const currentText = scenes[sceneIndex] || "";
 
-    // Fundo por tema
+    // Disparar leitura por voz quando mudar de cena durante a gravação
+    if (isRecording && sceneIndex !== lastSpokenSceneIndex) {
+      lastSpokenSceneIndex = sceneIndex;
+      speakText(currentText);
+    }
+
+    // Fundo
     const grad = ctx.createLinearGradient(0, 0, w, h);
     if (theme === 'minimal') {
       grad.addColorStop(0, '#0f172a');
@@ -393,7 +708,7 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
 
-    // Partículas (Apenas Premier)
+    // Partículas (Premier)
     if (currentPlan === 'premier' && (theme === 'cyber' || theme === 'sunset')) {
       ctx.fillStyle = theme === 'cyber' ? 'rgba(56, 189, 248, 0.35)' : 'rgba(251, 191, 36, 0.35)';
       particles.forEach(p => {
@@ -405,56 +720,52 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
       });
     }
 
-    // Animação de entrada suave do texto
-    const alpha = sceneProgress < 0.15 ? sceneProgress / 0.15 : (sceneProgress > 0.9 ? (1 - sceneProgress) / 0.1 : 1);
+    // Visualizador de Ondas Sonoras (Audio Visualizer)
+    if (analyserNode && frequencyData && isRecording) {
+      analyserNode.getByteFrequencyData(frequencyData);
+      const barCount = 24;
+      const barWidth = (w * 0.4) / barCount;
+      const startX = (w - barCount * barWidth) / 2;
+
+      ctx.fillStyle = currentPlan === 'premier' ? 'rgba(245, 158, 11, 0.55)' : 'rgba(59, 130, 246, 0.55)';
+      for (let i = 0; i < barCount; i++) {
+        const val = frequencyData[i] || 0;
+        const barHeight = (val / 255) * (h * 0.14);
+        ctx.fillRect(startX + i * barWidth, h - 35 - barHeight, barWidth - 4, barHeight);
+      }
+    }
+
+    // Texto Central
+    const alpha = sceneProgress < 0.12 ? sceneProgress / 0.12 : (sceneProgress > 0.9 ? (1 - sceneProgress) / 0.1 : 1);
     ctx.save();
-    ctx.globalAlpha = Math.max(0.1, Math.min(1, alpha));
+    ctx.globalAlpha = Math.max(0.15, Math.min(1, alpha));
     ctx.fillStyle = '#ffffff';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     const fontSize = Math.round(w * 0.042);
     ctx.font = `bold ${fontSize}px "Segoe UI", sans-serif`;
-    wrapText(ctx, currentText, w / 2, h / 2, w * 0.8, fontSize * 1.35);
+    wrapText(ctx, currentText, w / 2, h * 0.46, w * 0.8, fontSize * 1.35);
     ctx.restore();
 
-    // Barra de progresso discreta no rodapé do vídeo
+    // Barra de progresso no vídeo
     ctx.fillStyle = 'rgba(255,255,255,0.2)';
     ctx.fillRect(0, h - 8, w, 8);
     ctx.fillStyle = currentPlan === 'premier' ? '#f59e0b' : '#3b82f6';
     ctx.fillRect(0, h - 8, w * (elapsedSec / totalSec), 8);
 
-    // Marca d'água na Versão Básica
+    // Marca d'água Básico
     if (currentPlan === 'basic') {
       ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
       ctx.font = `600 ${Math.round(w * 0.018)}px sans-serif`;
       ctx.textAlign = 'right';
-      ctx.fillText('Gerado com Text2Video Básico', w - 25, h - 25);
+      ctx.fillText('Text2Video Studio Básico', w - 25, h - 22);
     }
   }
 
-  function setupAudioStream() {
-    if (currentPlan !== 'premier' || document.getElementById('audioToggle').value === 'none') {
-      return null;
-    }
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const dest = audioCtx.createMediaStreamDestination();
+  /* ================= CONTROLE DE GERAÇÃO DO VÍDEO ================= */
 
-    // Acorde ambiente suave (Dó maior 9)
-    const freqs = [130.81, 196.00, 246.94, 293.66];
-    freqs.forEach(f => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = f;
-      gain.gain.value = 0.03; // Volume baixo e agradável
-      osc.connect(gain);
-      gain.connect(dest);
-      osc.start();
-    });
-
-    return dest.stream.getAudioTracks()[0];
-  }
+  let activeAudioElements = [];
 
   function startGeneration() {
     if (isRecording) return;
@@ -466,12 +777,18 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
     canvas.height = resH;
 
     recordedChunks = [];
-    const canvasStream = canvas.captureStream(30); // 30 FPS
-    const audioTrack = setupAudioStream();
-    if (audioTrack) canvasStream.addTrack(audioTrack);
+    lastSpokenSceneIndex = -1;
 
-    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
-      ? 'video/webm;codecs=vp9'
+    const canvasStream = canvas.captureStream(30);
+    const mixed = setupMixedAudioStream();
+    activeAudioElements = mixed.activeElements;
+
+    if (mixed.audioTrack) {
+      canvasStream.addTrack(mixed.audioTrack);
+    }
+
+    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+      ? 'video/webm;codecs=vp9,opus'
       : 'video/webm';
 
     mediaRecorder = new MediaRecorder(canvasStream, { mimeType });
@@ -485,13 +802,14 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
       const url = URL.createObjectURL(blob);
       const dlBtn = document.getElementById('btnDownload');
       dlBtn.href = url;
-      dlBtn.download = `video-${currentPlan}-${totalSec}s.webm`;
+      dlBtn.download = `video-audio-${currentPlan}-${totalSec}s.webm`;
       dlBtn.style.display = 'inline-block';
 
-      document.getElementById('statusText').textContent = '✅ Vídeo concluído e pronto para download!';
+      document.getElementById('statusText').textContent = '✅ Vídeo com áudio concluído! Clique em Baixar.';
       document.getElementById('btnGenerate').disabled = false;
       document.getElementById('btnStop').style.display = 'none';
-      if (audioCtx) { audioCtx.close(); audioCtx = null; }
+
+      cleanupAudio();
     };
 
     isRecording = true;
@@ -501,7 +819,7 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
     document.getElementById('btnGenerate').disabled = true;
     document.getElementById('btnStop').style.display = 'inline-block';
     document.getElementById('btnDownload').style.display = 'none';
-    document.getElementById('statusText').textContent = '🔴 Gravando vídeo em tempo real...';
+    document.getElementById('statusText').textContent = '🔴 Gravando vídeo e mixando áudio...';
 
     function renderLoop(now) {
       if (!isRecording) return;
@@ -525,6 +843,18 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
     animationFrameId = requestAnimationFrame(renderLoop);
   }
 
+  function cleanupAudio() {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (beatInterval) { clearInterval(beatInterval); beatInterval = null; }
+    activeAudioElements.forEach(el => { el.pause(); el.src = ''; });
+    activeAudioElements = [];
+    if (audioCtx && audioCtx.state !== 'closed') {
+      audioCtx.close();
+      audioCtx = null;
+    }
+    analyserNode = null;
+  }
+
   function stopGeneration() {
     if (!isRecording) return;
     isRecording = false;
@@ -534,8 +864,8 @@ Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
     }
   }
 
-  // Render inicial do preview
-  drawPreviewFrame(0, 10);
+  // Preview inicial
+  drawPreviewFrame(0, 12);
 </script>
 
 </body>
