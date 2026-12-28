@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text2Video Studio — Básico & Premier</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-panel: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --premier: #f59e0b;
+      --premier-glow: rgba(245, 158, 11, 0.3);
+      --danger: #ef4444;
+      --success: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header & Plan Switcher */
+    header {
+      background: var(--bg-panel);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo { font-size: 1.4rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
+    .badge {
+      font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-weight: bold; text-transform: uppercase;
+    }
+    .badge-basic { background: #334155; color: #cbd5e1; }
+    .badge-premier { background: var(--premier); color: #000; box-shadow: 0 0 12px var(--premier-glow); }
+
+    .plan-controls { display: flex; gap: 0.5rem; }
+    button {
+      cursor: pointer; border: none; border-radius: 8px; padding: 0.6rem 1.2rem;
+      font-weight: 600; transition: all 0.2s; font-size: 0.9rem;
+    }
+    .btn-basic { background: #334155; color: white; }
+    .btn-basic.active { outline: 2px solid var(--primary); background: #1d4ed8; }
+    .btn-premier { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; }
+    .btn-premier.active { outline: 2px solid #fff; box-shadow: 0 0 15px var(--premier-glow); }
+
+    /* Main Layout */
+    main {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 1.5rem;
+      padding: 1.5rem 2rem;
+      flex: 1;
+    }
+
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--bg-panel);
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 0.4rem; }
+
+    textarea {
+      width: 100%; height: 150px; background: #0f172a; color: white;
+      border: 1px solid #334155; border-radius: 8px; padding: 0.8rem;
+      resize: vertical; font-size: 0.95rem; line-height: 1.5;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+    input[type="number"], select {
+      width: 100%; background: #0f172a; color: white; border: 1px solid #334155;
+      padding: 0.6rem; border-radius: 8px; font-size: 0.95rem;
+    }
+
+    .time-presets { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.4rem; }
+    .preset-btn {
+      background: #0f172a; color: var(--text-muted); padding: 0.3rem 0.6rem;
+      font-size: 0.75rem; border: 1px solid #334155;
+    }
+    .preset-btn:hover { color: white; border-color: var(--primary); }
+
+    .premier-lock {
+      font-size: 0.75rem; color: var(--premier); margin-top: 0.25rem; display: none;
+    }
+
+    /* Preview Area */
+    .canvas-container {
+      width: 100%; aspect-ratio: 16 / 9; background: #000;
+      border-radius: 8px; overflow: hidden; position: relative;
+      border: 1px solid #475569;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+
+    .progress-bar-bg {
+      width: 100%; height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; width: 0%; background: var(--primary); transition: width 0.1s linear;
+    }
+
+    .action-bar { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    .btn-generate { background: var(--success); color: #000; font-size: 1rem; padding: 0.8rem 1.5rem; flex: 1; }
+    .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-stop { background: var(--danger); color: white; display: none; }
+    .btn-download {
+      background: var(--primary); color: white; text-decoration: none;
+      padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: 600; display: none; text-align: center;
+    }
+
+    .status-text { font-size: 0.85rem; color: var(--text-muted); }
+    .feature-list { font-size: 0.8rem; color: var(--text-muted); list-style: none; display: grid; gap: 0.3rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    🎬 Text2Video Studio
+    <span id="currentBadge" class="badge badge-basic">Versão Básica</span>
+  </div>
+  <div class="plan-controls">
+    <button id="btnBasic" class="btn-basic active" onclick="setPlan('basic')">Versão Básica (Grátis)</button>
+    <button id="btnPremier" class="btn-premier" onclick="setPlan('premier')">⭐ Ativar Versão Premier</button>
+  </div>
+</header>
+
+<main>
+  <!-- Painel de Configuração -->
+  <section class="panel">
+    <div>
+      <label for="scriptInput">Roteiro do Vídeo (cada parágrafo ou frase vira uma cena):</label>
+      <textarea id="scriptInput" placeholder="Digite seu texto aqui...">Bem-vindo ao futuro da criação de vídeos.
+Transforme qualquer texto em apresentações visuais dinâmicas.
+Escolha durações de 1 segundo até 1 hora inteira.
+Exporte diretamente pelo seu navegador sem servidores externos!</textarea>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label for="durationInput">Duração Total (Segundos):</label>
+        <input type="number" id="durationInput" min="1" max="60" value="10" onchange="validateDuration()">
+        <div class="time-presets">
+          <button class="preset-btn" onclick="setDuration(1)">1s</button>
+          <button class="preset-btn" onclick="setDuration(15)">15s</button>
+          <button class="preset-btn" onclick="setDuration(60)">1 min</button>
+          <button class="preset-btn" onclick="setDuration(600)">10 min ⭐</button>
+          <button class="preset-btn" onclick="setDuration(3600)">1 Hora ⭐</button>
+        </div>
+        <div id="durationWarning" class="premier-lock">⚠️ Limite da Versão Básica: 60s. Mude para Premier para até 3600s (1h).</div>
+      </div>
+
+      <div>
+        <label for="themeSelect">Estilo Visual:</label>
+        <select id="themeSelect">
+          <option value="minimal">Minimalista Escuro (Básico)</option>
+          <option value="corporate">Azul Corporativo (Básico)</option>
+          <option value="cyber" disabled>Neon Cyber + Partículas (Premier ⭐)</option>
+          <option value="sunset" disabled>Cinema Dourado + Partículas (Premier ⭐)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label for="resolutionSelect">Resolução de Saída:</label>
+        <select id="resolutionSelect">
+          <option value="1280x720">HD 720p (Básico)</option>
+          <option value="1920x1080" disabled>Full HD 1080p (Premier ⭐)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="audioToggle">Áudio Ambiente Sintetizado:</label>
+        <select id="audioToggle">
+          <option value="none">Sem Áudio (Básico)</option>
+          <option value="ambient" disabled>Trilha Ambiente Suave (Premier ⭐)</option>
+        </select>
+      </div>
+    </div>
+
+    <ul class="feature-list" id="planSummary">
+      <li>• <strong>Plano Atual (Básico):</strong> Duração 1s–60s, 720p, com marca d'água.</li>
+    </ul>
+  </section>
+
+  <!-- Painel de Preview e Renderização -->
+  <section class="panel">
+    <div class="canvas-container">
+      <canvas id="videoCanvas" width="1280" height="720"></canvas>
+    </div>
+
+    <div>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
+        <span class="status-text" id="statusText">Pronto para gerar.</span>
+        <span class="status-text" id="timerText">00:00 / 00:10</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button id="btnGenerate" class="btn-generate" onclick="startGeneration()">▶ Gerar Vídeo</button>
+      <button id="btnStop" class="btn-stop" onclick="stopGeneration()">⏹ Parar e Salvar Agora</button>
+      <a id="btnDownload" class="btn-download" download="video-gerado.webm">⬇ Baixar Vídeo (.webm)</a>
+    </div>
+  </section>
+</main>
+
+<script>
+  let currentPlan = 'basic';
+  let isRecording = false;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let animationFrameId = null;
+  let audioCtx = null;
+  let startTime = 0;
+
+  const canvas = document.getElementById('videoCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Partículas para o modo Premier
+  const particles = Array.from({ length: 45 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    r: Math.random() * 4 + 1,
+    vx: (Math.random() - 0.5) * 0.0015,
+    vy: (Math.random() - 0.5) * 0.0015
+  }));
+
+  function setPlan(plan) {
+    currentPlan = plan;
+    const isPremier = plan === 'premier';
+
+    document.getElementById('btnBasic').classList.toggle('active', !isPremier);
+    document.getElementById('btnPremier').classList.toggle('active', isPremier);
+
+    const badge = document.getElementById('currentBadge');
+    badge.textContent = isPremier ? '⭐ Versão Premier' : 'Versão Básica';
+    badge.className = isPremier ? 'badge badge-premier' : 'badge badge-basic';
+
+    const durationInput = document.getElementById('durationInput');
+    durationInput.max = isPremier ? 3600 : 60;
+    validateDuration();
+
+    // Desbloquear opções Premier
+    document.querySelectorAll('#themeSelect option, #resolutionSelect option, #audioToggle option').forEach(opt => {
+      if (opt.textContent.includes('Premier')) {
+        opt.disabled = !isPremier;
+      }
+    });
+
+    if (!isPremier) {
+      document.getElementById('themeSelect').value = 'minimal';
+      document.getElementById('resolutionSelect').value = '1280x720';
+      document.getElementById('audioToggle').value = 'none';
+    } else {
+      document.getElementById('themeSelect').value = 'cyber';
+      document.getElementById('resolutionSelect').value = '1920x1080';
+      document.getElementById('audioToggle').value = 'ambient';
+    }
+
+    document.getElementById('planSummary').innerHTML = isPremier
+      ? `<li>• <strong>Plano Premier Ativo:</strong> Duração de 1s até 1 hora (3600s), Full HD 1080p, sem marca d'água, partículas e áudio ambiente.</li>`
+      : `<li>• <strong>Plano Básico Ativo:</strong> Duração 1s–60s, HD 720p, marca d'água inclusa.</li>`;
+
+    drawPreviewFrame(0, 10);
+  }
+
+  function setDuration(sec) {
+    if (sec > 60 && currentPlan === 'basic') {
+      document.getElementById('durationWarning').style.display = 'block';
+      document.getElementById('durationInput').value = 60;
+    } else {
+      document.getElementById('durationWarning').style.display = 'none';
+      document.getElementById('durationInput').value = sec;
+    }
+    updateTimerDisplay(0, parseInt(document.getElementById('durationInput').value));
+  }
+
+  function validateDuration() {
+    const input = document.getElementById('durationInput');
+    let val = parseInt(input.value) || 1;
+    const max = currentPlan === 'premier' ? 3600 : 60;
+
+    if (val < 1) val = 1;
+    if (val > max) {
+      val = max;
+      if (currentPlan === 'basic') {
+        document.getElementById('durationWarning').style.display = 'block';
+      }
+    } else {
+      document.getElementById('durationWarning').style.display = 'none';
+    }
+    input.value = val;
+    updateTimerDisplay(0, val);
+  }
+
+  function formatTime(totalSeconds) {
+    const hrs = Math.floor(totalSeconds / 3600);
+    const mins = Math.floor((totalSeconds % 3600) / 60);
+    const secs = Math.floor(totalSeconds % 60);
+    if (hrs > 0) {
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function updateTimerDisplay(elapsed, total) {
+    document.getElementById('timerText').textContent = `${formatTime(elapsed)} / ${formatTime(total)}`;
+  }
+
+  function getScenes() {
+    const raw = document.getElementById('scriptInput').value.trim();
+    if (!raw) return ["Digite um texto para gerar seu vídeo."];
+    return raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  }
+
+  function wrapText(context, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    const lines = [];
+
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      const metrics = context.measureText(testLine);
+      if (metrics.width > maxWidth && n > 0) {
+        lines.push(line);
+        line = words[n] + ' ';
+      } else {
+        line = testLine;
+      }
+    }
+    lines.push(line);
+
+    const startY = y - ((lines.length - 1) * lineHeight) / 2;
+    lines.forEach((l, i) => {
+      context.fillText(l.trim(), x, startY + i * lineHeight);
+    });
+  }
+
+  function drawPreviewFrame(elapsedSec, totalSec) {
+    const w = canvas.width;
+    const h = canvas.height;
+    const theme = document.getElementById('themeSelect').value;
+    const scenes = getScenes();
+
+    // Calcular cena atual
+    const progress = Math.min(elapsedSec / totalSec, 0.9999);
+    const sceneIndex = Math.floor(progress * scenes.length);
+    const sceneDuration = totalSec / scenes.length;
+    const sceneProgress = (elapsedSec % sceneDuration) / sceneDuration;
+    const currentText = scenes[sceneIndex] || "";
+
+    // Fundo por tema
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    if (theme === 'minimal') {
+      grad.addColorStop(0, '#0f172a');
+      grad.addColorStop(1, '#1e293b');
+    } else if (theme === 'corporate') {
+      grad.addColorStop(0, '#1e3a8a');
+      grad.addColorStop(1, '#0284c7');
+    } else if (theme === 'cyber') {
+      grad.addColorStop(0, '#1e1b4b');
+      grad.addColorStop(0.5, '#4c1d95');
+      grad.addColorStop(1, '#0f172a');
+    } else if (theme === 'sunset') {
+      grad.addColorStop(0, '#451a03');
+      grad.addColorStop(0.5, '#9a3412');
+      grad.addColorStop(1, '#1c1917');
+    }
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Partículas (Apenas Premier)
+    if (currentPlan === 'premier' && (theme === 'cyber' || theme === 'sunset')) {
+      ctx.fillStyle = theme === 'cyber' ? 'rgba(56, 189, 248, 0.35)' : 'rgba(251, 191, 36, 0.35)';
+      particles.forEach(p => {
+        p.x = (p.x + p.vx + 1) % 1;
+        p.y = (p.y + p.vy + 1) % 1;
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, p.r * (w / 1280), 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    // Animação de entrada suave do texto
+    const alpha = sceneProgress < 0.15 ? sceneProgress / 0.15 : (sceneProgress > 0.9 ? (1 - sceneProgress) / 0.1 : 1);
+    ctx.save();
+    ctx.globalAlpha = Math.max(0.1, Math.min(1, alpha));
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const fontSize = Math.round(w * 0.042);
+    ctx.font = `bold ${fontSize}px "Segoe UI", sans-serif`;
+    wrapText(ctx, currentText, w / 2, h / 2, w * 0.8, fontSize * 1.35);
+    ctx.restore();
+
+    // Barra de progresso discreta no rodapé do vídeo
+    ctx.fillStyle = 'rgba(255,255,255,0.2)';
+    ctx.fillRect(0, h - 8, w, 8);
+    ctx.fillStyle = currentPlan === 'premier' ? '#f59e0b' : '#3b82f6';
+    ctx.fillRect(0, h - 8, w * (elapsedSec / totalSec), 8);
+
+    // Marca d'água na Versão Básica
+    if (currentPlan === 'basic') {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+      ctx.font = `600 ${Math.round(w * 0.018)}px sans-serif`;
+      ctx.textAlign = 'right';
+      ctx.fillText('Gerado com Text2Video Básico', w - 25, h - 25);
+    }
+  }
+
+  function setupAudioStream() {
+    if (currentPlan !== 'premier' || document.getElementById('audioToggle').value === 'none') {
+      return null;
+    }
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const dest = audioCtx.createMediaStreamDestination();
+
+    // Acorde ambiente suave (Dó maior 9)
+    const freqs = [130.81, 196.00, 246.94, 293.66];
+    freqs.forEach(f => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      gain.gain.value = 0.03; // Volume baixo e agradável
+      osc.connect(gain);
+      gain.connect(dest);
+      osc.start();
+    });
+
+    return dest.stream.getAudioTracks()[0];
+  }
+
+  function startGeneration() {
+    if (isRecording) return;
+    validateDuration();
+
+    const totalSec = parseInt(document.getElementById('durationInput').value);
+    const [resW, resH] = document.getElementById('resolutionSelect').value.split('x').map(Number);
+    canvas.width = resW;
+    canvas.height = resH;
+
+    recordedChunks = [];
+    const canvasStream = canvas.captureStream(30); // 30 FPS
+    const audioTrack = setupAudioStream();
+    if (audioTrack) canvasStream.addTrack(audioTrack);
+
+    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+      ? 'video/webm;codecs=vp9'
+      : 'video/webm';
+
+    mediaRecorder = new MediaRecorder(canvasStream, { mimeType });
+
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) recordedChunks.push(e.data);
+    };
+
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const dlBtn = document.getElementById('btnDownload');
+      dlBtn.href = url;
+      dlBtn.download = `video-${currentPlan}-${totalSec}s.webm`;
+      dlBtn.style.display = 'inline-block';
+
+      document.getElementById('statusText').textContent = '✅ Vídeo concluído e pronto para download!';
+      document.getElementById('btnGenerate').disabled = false;
+      document.getElementById('btnStop').style.display = 'none';
+      if (audioCtx) { audioCtx.close(); audioCtx = null; }
+    };
+
+    isRecording = true;
+    startTime = performance.now();
+    mediaRecorder.start(1000);
+
+    document.getElementById('btnGenerate').disabled = true;
+    document.getElementById('btnStop').style.display = 'inline-block';
+    document.getElementById('btnDownload').style.display = 'none';
+    document.getElementById('statusText').textContent = '🔴 Gravando vídeo em tempo real...';
+
+    function renderLoop(now) {
+      if (!isRecording) return;
+      const elapsedSec = (now - startTime) / 1000;
+
+      if (elapsedSec >= totalSec) {
+        drawPreviewFrame(totalSec, totalSec);
+        updateTimerDisplay(totalSec, totalSec);
+        document.getElementById('progressFill').style.width = '100%';
+        stopGeneration();
+        return;
+      }
+
+      drawPreviewFrame(elapsedSec, totalSec);
+      updateTimerDisplay(elapsedSec, totalSec);
+      document.getElementById('progressFill').style.width = `${(elapsedSec / totalSec) * 100}%`;
+
+      animationFrameId = requestAnimationFrame(renderLoop);
+    }
+
+    animationFrameId = requestAnimationFrame(renderLoop);
+  }
+
+  function stopGeneration() {
+    if (!isRecording) return;
+    isRecording = false;
+    cancelAnimationFrame(animationFrameId);
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+      mediaRecorder.stop();
+    }
+  }
+
+  // Render inicial do preview
+  drawPreviewFrame(0, 10);
+</script>
+
+</body>
+</html>
