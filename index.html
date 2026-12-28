@@ -3,132 +3,149 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Text2Video Studio — Áudio, Voz & Música</title>
+  <title>Text2Video Studio AI — Anime, Áudio & Sync</title>
   <style>
     :root {
-      --bg-dark: #0f172a;
-      --bg-panel: #1e293b;
-      --bg-card: #0f172a;
+      --bg-dark: #070b14;
+      --bg-panel: rgba(17, 25, 40, 0.82);
+      --bg-card: rgba(10, 15, 28, 0.75);
+      --border-glass: rgba(255, 255, 255, 0.1);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --primary: #3b82f6;
+      --primary: #6366f1;
+      --accent-pink: #ec4899;
       --premier: #f59e0b;
-      --premier-glow: rgba(245, 158, 11, 0.3);
+      --premier-glow: rgba(245, 158, 11, 0.35);
       --danger: #ef4444;
       --success: #10b981;
-      --purple: #8b5cf6;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
 
     body {
-      background-color: var(--bg-dark);
+      background: radial-gradient(circle at top left, #1e1b4b, #070b14 45%, #0f172a 100%);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
 
-    /* Header & Plan Switcher */
+    /* Header */
     header {
-      background: var(--bg-panel);
-      padding: 1rem 2rem;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(14px);
+      padding: 0.9rem 2rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #334155;
+      border-bottom: 1px solid var(--border-glass);
       flex-wrap: wrap;
       gap: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
 
-    .logo { font-size: 1.4rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; }
-    .badge {
-      font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 999px; font-weight: bold; text-transform: uppercase;
+    .logo {
+      font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: 0.6rem;
+      background: linear-gradient(90deg, #fff, #a5b4fc, #f472b6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
-    .badge-basic { background: #334155; color: #cbd5e1; }
-    .badge-premier { background: var(--premier); color: #000; box-shadow: 0 0 12px var(--premier-glow); }
+
+    .badge {
+      font-size: 0.72rem; padding: 0.25rem 0.7rem; border-radius: 999px; font-weight: 800;
+      text-transform: uppercase; -webkit-text-fill-color: initial;
+    }
+    .badge-basic { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; }
+    .badge-premier { background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #000; box-shadow: 0 0 15px var(--premier-glow); }
 
     .plan-controls { display: flex; gap: 0.5rem; }
     button {
-      cursor: pointer; border: none; border-radius: 8px; padding: 0.6rem 1rem;
-      font-weight: 600; transition: all 0.2s; font-size: 0.88rem;
+      cursor: pointer; border: none; border-radius: 10px; padding: 0.6rem 1rem;
+      font-weight: 600; transition: all 0.25s ease; font-size: 0.86rem;
     }
-    .btn-basic { background: #334155; color: white; }
-    .btn-basic.active { outline: 2px solid var(--primary); background: #1d4ed8; }
+    button:hover { transform: translateY(-1px); }
+    .btn-basic { background: #1e293b; color: white; border: 1px solid #334155; }
+    .btn-basic.active { border-color: var(--primary); background: #312e81; }
     .btn-premier { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; }
-    .btn-premier.active { outline: 2px solid #fff; box-shadow: 0 0 15px var(--premier-glow); }
+    .btn-premier.active { outline: 2px solid #fff; box-shadow: 0 0 18px var(--premier-glow); }
 
     /* Main Layout */
     main {
       display: grid;
-      grid-template-columns: 1.1fr 1.1fr;
+      grid-template-columns: 1.15fr 1.05fr;
       gap: 1.5rem;
       padding: 1.5rem 2rem;
       flex: 1;
+      max-width: 1500px;
+      width: 100%;
+      margin: 0 auto;
     }
 
-    @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
+    @media (max-width: 1024px) { main { grid-template-columns: 1fr; padding: 1rem; } }
 
     .panel {
       background: var(--bg-panel);
-      border-radius: 12px;
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
       padding: 1.4rem;
-      border: 1px solid #334155;
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
       display: flex;
       flex-direction: column;
-      gap: 1.1rem;
+      gap: 1.05rem;
     }
 
-    label { font-size: 0.82rem; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 0.35rem; }
-
-    textarea {
-      width: 100%; height: 115px; background: var(--bg-card); color: white;
-      border: 1px solid #334155; border-radius: 8px; padding: 0.8rem;
-      resize: vertical; font-size: 0.95rem; line-height: 1.5;
-    }
-
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
-
-    input[type="number"], select, input[type="file"] {
-      width: 100%; background: var(--bg-card); color: white; border: 1px solid #334155;
-      padding: 0.55rem; border-radius: 8px; font-size: 0.9rem;
-    }
-
-    .time-presets { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.4rem; }
-    .preset-btn {
-      background: var(--bg-card); color: var(--text-muted); padding: 0.25rem 0.55rem;
-      font-size: 0.75rem; border: 1px solid #334155;
-    }
-    .preset-btn:hover { color: white; border-color: var(--primary); }
-
-    .premier-lock { font-size: 0.75rem; color: var(--premier); margin-top: 0.25rem; display: none; }
-
-    /* Audio Studio Box */
-    .audio-studio {
+    .section-card {
       background: var(--bg-card);
-      border: 1px solid #334155;
-      border-radius: 10px;
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
       padding: 1rem;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.8rem;
     }
-    .audio-studio-title {
+
+    .card-header {
       font-size: 0.9rem; font-weight: 700; color: #e2e8f0;
       display: flex; align-items: center; justify-content: space-between;
     }
 
-    .checkbox-row {
-      display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: #cbd5e1; cursor: pointer;
-    }
-    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--primary); }
+    label { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 0.3rem; }
 
-    .mic-controls {
-      display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;
+    textarea {
+      width: 100%; height: 115px; background: rgba(7, 11, 20, 0.9); color: #f8fafc;
+      border: 1px solid #334155; border-radius: 10px; padding: 0.8rem;
+      resize: vertical; font-size: 0.92rem; line-height: 1.55; transition: border 0.2s;
     }
-    .btn-rec { background: var(--danger); color: white; }
+    textarea:focus, select:focus, input:focus { outline: none; border-color: var(--primary); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    input[type="number"], select, input[type="file"] {
+      width: 100%; background: rgba(7, 11, 20, 0.9); color: white; border: 1px solid #334155;
+      padding: 0.55rem 0.7rem; border-radius: 8px; font-size: 0.86rem;
+    }
+
+    .time-presets { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 0.4rem; }
+    .preset-btn {
+      background: #1e293b; color: #cbd5e1; padding: 0.25rem 0.55rem;
+      font-size: 0.74rem; border-radius: 6px; border: 1px solid #334155;
+    }
+    .preset-btn:hover { border-color: var(--primary); color: #fff; }
+
+    .checkbox-row {
+      display: flex; align-items: center; gap: 0.5rem; font-size: 0.83rem; color: #cbd5e1; cursor: pointer;
+    }
+    .checkbox-row input { width: 16px; height: 16px; accent-color: var(--accent-pink); }
+
+    .mic-controls { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    .btn-rec { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
     .btn-rec.recording { animation: pulse 1.2s infinite; }
-    .btn-clear { background: #334155; color: #cbd5e1; font-size: 0.8rem; padding: 0.5rem 0.8rem; }
+    .btn-clear { background: #1e293b; color: #94a3b8; font-size: 0.8rem; padding: 0.5rem 0.75rem; border: 1px solid #334155; }
+    .btn-clear:hover { color: white; border-color: var(--danger); }
 
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
@@ -136,41 +153,58 @@
       100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
     }
 
-    audio { width: 100%; height: 34px; margin-top: 0.3rem; border-radius: 6px; }
+    audio { width: 100%; height: 34px; margin-top: 0.35rem; border-radius: 8px; }
+
+    /* Thumbnails de imagens carregadas */
+    .image-thumbs {
+      display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.35rem;
+    }
+    .image-thumbs img {
+      width: 54px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--primary);
+    }
 
     /* Preview Area */
     .canvas-container {
       width: 100%; aspect-ratio: 16 / 9; background: #000;
-      border-radius: 8px; overflow: hidden; position: relative;
-      border: 1px solid #475569;
+      border-radius: 12px; overflow: hidden; position: relative;
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
     canvas { width: 100%; height: 100%; display: block; }
 
     .progress-bar-bg {
-      width: 100%; height: 10px; background: var(--bg-card); border-radius: 999px; overflow: hidden;
+      width: 100%; height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; border: 1px solid #1e293b;
     }
     .progress-bar-fill {
-      height: 100%; width: 0%; background: var(--primary); transition: width 0.1s linear;
+      height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--accent-pink)); transition: width 0.1s linear;
     }
 
     .action-bar { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; }
-    .btn-generate { background: var(--success); color: #000; font-size: 1rem; padding: 0.8rem 1.4rem; flex: 1; }
+    .btn-generate {
+      background: linear-gradient(135deg, #10b981, #059669); color: #022c22;
+      font-size: 0.98rem; font-weight: 800; padding: 0.85rem 1.4rem; flex: 1;
+      box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+    }
     .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-stop { background: var(--danger); color: white; display: none; }
+    .btn-stop { background: var(--danger); color: white; display: none; padding: 0.85rem 1.2rem; }
     .btn-download {
-      background: var(--primary); color: white; text-decoration: none;
-      padding: 0.8rem 1.4rem; border-radius: 8px; font-weight: 600; display: none; text-align: center;
+      background: linear-gradient(135deg, #6366f1, #ec4899); color: white; text-decoration: none;
+      padding: 0.85rem 1.4rem; border-radius: 10px; font-weight: 700; display: none; text-align: center;
     }
 
-    .status-text { font-size: 0.85rem; color: var(--text-muted); }
-    .feature-list { font-size: 0.78rem; color: var(--text-muted); list-style: none; }
+    .status-text { font-size: 0.84rem; color: var(--text-muted); }
+    .tag-pill {
+      font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 6px;
+      background: rgba(236, 72, 153, 0.2); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.4);
+    }
+    .premier-lock { font-size: 0.75rem; color: var(--premier); margin-top: 0.25rem; display: none; }
   </style>
 </head>
 <body>
 
 <header>
   <div class="logo">
-    🎬 Text2Video Studio
+    ✨ Text2Video Studio AI
     <span id="currentBadge" class="badge badge-basic">Versão Básica</span>
   </div>
   <div class="plan-controls">
@@ -180,51 +214,69 @@
 </header>
 
 <main>
-  <!-- Painel de Configuração -->
+  <!-- Painel Esquerdo: Roteiro, Visual, Imagens e Estúdio de Áudio -->
   <section class="panel">
+    <!-- Roteiro / Letra -->
     <div>
-      <label for="scriptInput">Roteiro do Vídeo (cada linha vira uma cena):</label>
-      <textarea id="scriptInput" placeholder="Digite seu texto aqui...">Bem-vindo ao novo Text2Video Studio com som.
-Agora você pode carregar suas músicas favoritas.
-Gravar sua própria voz para narrar o texto.
-Ou transformar sua voz em música com batida e eco!</textarea>
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <label for="scriptInput">Letra da Música ou Roteiro (1 linha = 1 cena sincronizada):</label>
+        <span class="tag-pill">Sync Automático Ativo</span>
+      </div>
+      <textarea id="scriptInput" oninput="drawPreviewFrame(0, parseInt(document.getElementById('durationInput').value)||12)" placeholder="Escreva sua letra ou história...&#10;Dica: Use palavras como 'noite', 'chuva', 'fogo', 'amor', 'samurai' ou 'espaço' no modo Anime!">Sob o céu estrelado da noite de Tóquio
+As pétalas de cerejeira caem na chuva suave
+Minha voz ecoa com a força do fogo interior
+Transformando cada palavra em uma cena de anime!</textarea>
     </div>
 
+    <!-- Estilo Visual & Duração -->
     <div class="grid-2">
       <div>
-        <label for="durationInput">Duração Total (Segundos):</label>
+        <label for="themeSelect">Modo Visual / Geração:</label>
+        <select id="themeSelect" onchange="drawPreviewFrame(0, parseInt(document.getElementById('durationInput').value)||12)">
+          <option value="anime">🌸 Vídeo de Anime (IA Cena por Texto/Áudio)</option>
+          <option value="image_bg">🖼️ Usar Minhas Imagens Carregadas</option>
+          <option value="minimal">🌑 Minimalista Escuro</option>
+          <option value="corporate">💠 Azul Corporativo</option>
+          <option value="cyber" disabled>⚡ Neon Cyber + Partículas (Premier ⭐)</option>
+          <option value="sunset" disabled>🌅 Cinema Dourado + Partículas (Premier ⭐)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="durationInput">Duração (Segundos) — <span id="syncModeLabel" style="color: #10b981;">Auto-Sync</span>:</label>
         <input type="number" id="durationInput" min="1" max="60" value="12" onchange="validateDuration()">
         <div class="time-presets">
-          <button class="preset-btn" onclick="setDuration(5)">5s</button>
-          <button class="preset-btn" onclick="setDuration(15)">15s</button>
-          <button class="preset-btn" onclick="setDuration(60)">1 min</button>
-          <button class="preset-btn" onclick="setDuration(600)">10 min ⭐</button>
-          <button class="preset-btn" onclick="setDuration(3600)">1 Hora ⭐</button>
+          <button class="preset-btn" onclick="setDuration(10)">10s</button>
+          <button class="preset-btn" onclick="setDuration(30)">30s</button>
+          <button class="preset-btn" onclick="setDuration(60)">1m</button>
+          <button class="preset-btn" onclick="setDuration(600)">10m ⭐</button>
+          <button class="preset-btn" onclick="setDuration(3600)">1h ⭐</button>
         </div>
         <div id="durationWarning" class="premier-lock">⚠️ Limite Básico: 60s. Use Premier para até 1 hora.</div>
       </div>
-
-      <div>
-        <label for="themeSelect">Estilo Visual:</label>
-        <select id="themeSelect" onchange="drawPreviewFrame(0, 10)">
-          <option value="minimal">Minimalista Escuro (Básico)</option>
-          <option value="corporate">Azul Corporativo (Básico)</option>
-          <option value="cyber" disabled>Neon Cyber + Partículas (Premier ⭐)</option>
-          <option value="sunset" disabled>Cinema Dourado + Partículas (Premier ⭐)</option>
-        </select>
-      </div>
     </div>
 
-    <!-- Estúdio de Áudio e Voz -->
-    <div class="audio-studio">
-      <div class="audio-studio-title">
-        <span>🎙️ Estúdio de Áudio, Voz & Música</span>
-        <span style="font-size: 0.72rem; color: var(--success);">Mixagem no Vídeo Ativa</span>
+    <!-- Upload de Imagens -->
+    <div class="section-card">
+      <div class="card-header">
+        <span>🖼️ Carregar Imagens (Fundo ou Slideshow de Cenas)</span>
+        <button class="btn-clear" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;" onclick="clearUploadedImages()">Limpar</button>
+      </div>
+      <input type="file" id="imageUpload" accept="image/*" multiple onchange="handleImageUpload(event)">
+      <div id="imageThumbs" class="image-thumbs"></div>
+      <span id="imageStatus" style="font-size: 0.75rem; color: var(--text-muted);">Carregue 1 ou várias imagens para alternar automaticamente com a letra.</span>
+    </div>
+
+    <!-- Estúdio de Áudio, Sincronização e Troca de Voz -->
+    <div class="section-card">
+      <div class="card-header">
+        <span>🎙️ Estúdio de Áudio, Sync & Troca de Voz</span>
+        <span style="font-size: 0.74rem; color: var(--success);">● Mixagem + Sync</span>
       </div>
 
       <!-- 1. Upload de Áudio -->
       <div>
-        <label for="audioUpload">1. Carregar Música ou Áudio (MP3, WAV, OGG):</label>
+        <label for="audioUpload">1. Carregar Música ou Áudio (Sincroniza com a letra):</label>
         <div style="display: flex; gap: 0.5rem;">
           <input type="file" id="audioUpload" accept="audio/*" onchange="handleAudioUpload(event)">
           <button class="btn-clear" onclick="clearUploadedAudio()" title="Remover áudio">✖</button>
@@ -232,14 +284,15 @@ Ou transformar sua voz em música com batida e eco!</textarea>
         <audio id="uploadedAudioPlayer" controls style="display: none;"></audio>
       </div>
 
-      <!-- 2. Gravar Voz -->
+      <!-- 2. Gravar Voz e Trocar Voz do Áudio -->
       <div>
-        <label>2. Gravar Sua Voz (Narração ou Canto):</label>
+        <label>2. Gravar Sua Voz (Para Narrar, Cantar ou Substituir Voz do Áudio):</label>
         <div class="mic-controls">
           <button id="btnRecordMic" class="btn-rec" onclick="toggleMicRecording()">🎤 Gravar Voz</button>
           <select id="voiceModeSelect" style="flex: 1;">
-            <option value="narration">🗣️ Usar voz para Narrar o texto</option>
-            <option value="music">🎵 Transformar voz em Música (Eco + Batida)</option>
+            <option value="replace">🔄 Substituir voz do áudio pela minha voz (Filtro Vocal)</option>
+            <option value="narration">🗣️ Misturar minha voz por cima do áudio</option>
+            <option value="music">🎵 Transformar minha voz em Música (Eco + Batida)</option>
           </select>
           <button class="btn-clear" onclick="clearRecordedVoice()" title="Apagar gravação">✖</button>
         </div>
@@ -247,48 +300,46 @@ Ou transformar sua voz em música com batida e eco!</textarea>
         <audio id="recordedVoicePlayer" controls style="display: none;"></audio>
       </div>
 
-      <!-- 3. Leitura Automática e Trilha -->
+      <!-- 3. Opções Extras -->
       <div class="grid-2" style="align-items: center;">
         <label class="checkbox-row">
-          <input type="checkbox" id="ttsToggle" checked>
-          <span>🔊 Ler texto em voz alta (Narrador IA)</span>
+          <input type="checkbox" id="ttsToggle">
+          <span>🔊 Ler letra com Narrador IA (se não houver voz)</span>
         </label>
 
         <div>
           <select id="synthMusicSelect">
-            <option value="none">Sem trilha sintetizada extra</option>
-            <option value="ambient">🎹 Trilha Ambiente Suave</option>
-            <option value="beat" disabled>🥁 Batida Musical Lo-Fi (Premier ⭐)</option>
+            <option value="none">Sem batida extra</option>
+            <option value="ambient">🎹 Trilha Anime Emocional</option>
+            <option value="beat" disabled>🥁 Batida Lo-Fi / Action (Premier ⭐)</option>
           </select>
         </div>
       </div>
     </div>
 
-    <div class="grid-2">
+    <div class="grid-2" style="align-items: center;">
       <div>
-        <label for="resolutionSelect">Resolução de Saída:</label>
+        <label for="resolutionSelect">Qualidade de Exportação:</label>
         <select id="resolutionSelect">
           <option value="1280x720">HD 720p (Básico)</option>
           <option value="1920x1080" disabled>Full HD 1080p (Premier ⭐)</option>
         </select>
       </div>
-      <div style="display: flex; align-items: flex-end;">
-        <ul class="feature-list" id="planSummary">
-          <li>• <strong>Plano Básico:</strong> Até 60s, 720p, upload de áudio e gravação de voz incluídos.</li>
-        </ul>
+      <div style="font-size: 0.76rem; color: var(--text-muted);" id="planSummary">
+        • <strong>Plano Básico:</strong> Modo Anime, Upload de Imagens, Sync de Letra e Troca de Voz incluídos (até 60s).
       </div>
     </div>
   </section>
 
-  <!-- Painel de Preview e Renderização -->
+  <!-- Painel Direito: Preview Cinematográfico e Renderização -->
   <section class="panel">
     <div class="canvas-container">
       <canvas id="videoCanvas" width="1280" height="720"></canvas>
     </div>
 
     <div>
-      <div style="display: flex; justify-content: space-between; margin-bottom: 0.3rem;">
-        <span class="status-text" id="statusText">Pronto para gerar vídeo com áudio.</span>
+      <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+        <span class="status-text" id="statusText">Pronto! Carregue um áudio/imagem ou clique em Gerar Vídeo.</span>
         <span class="status-text" id="timerText">00:00 / 00:12</span>
       </div>
       <div class="progress-bar-bg">
@@ -297,9 +348,16 @@ Ou transformar sua voz em música com batida e eco!</textarea>
     </div>
 
     <div class="action-bar">
-      <button id="btnGenerate" class="btn-generate" onclick="startGeneration()">▶ Gerar Vídeo com Áudio</button>
+      <button id="btnGenerate" class="btn-generate" onclick="startGeneration()">▶ Gerar Vídeo Sincronizado</button>
       <button id="btnStop" class="btn-stop" onclick="stopGeneration()">⏹ Parar e Salvar</button>
-      <a id="btnDownload" class="btn-download" download="video-com-audio.webm">⬇ Baixar Vídeo (.webm)</a>
+      <a id="btnDownload" class="btn-download" download="anime-video-sync.webm">⬇ Baixar Vídeo (.webm)</a>
+    </div>
+
+    <div class="section-card" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;">
+      <strong style="color: #e2e8f0;">💡 Dicas Rápidas de Uso:</strong>
+      <span>1. <strong>Sincronização:</strong> Ao carregar um áudio, a duração ajusta sozinha e cada linha do texto aparece no tempo certo da música. Você também pode escrever <code>[00:04] Frase</code> para marcar o segundo exato.</span>
+      <span>2. <strong>Troca de Voz:</strong> Carregue uma música, grave sua voz cantando/falando e escolha <em>"Substituir voz do áudio pela minha voz"</em> para remover o vocal original e aplicar o seu.</span>
+      <span>3. <strong>Modo Anime:</strong> Escreva palavras como <em>noite, chuva, fogo, amor, ação, cidade</em> para mudar o cenário e as partículas de anime automaticamente!</span>
     </div>
   </section>
 </main>
@@ -317,6 +375,7 @@ Ou transformar sua voz em música com batida e eco!</textarea>
   let analyserNode = null;
   let frequencyData = null;
   let uploadedAudioURL = null;
+  let uploadedAudioDuration = 0;
   let recordedVoiceURL = null;
 
   let micRecorder = null;
@@ -325,15 +384,21 @@ Ou transformar sua voz em música com batida e eco!</textarea>
   let lastSpokenSceneIndex = -1;
   let beatInterval = null;
 
+  // Imagens carregadas
+  let loadedImages = [];
+
   const canvas = document.getElementById('videoCanvas');
   const ctx = canvas.getContext('2d');
 
-  const particles = Array.from({ length: 45 }, () => ({
+  // Partículas para efeitos visuais e anime
+  const particles = Array.from({ length: 55 }, () => ({
     x: Math.random(),
     y: Math.random(),
-    r: Math.random() * 4 + 1,
-    vx: (Math.random() - 0.5) * 0.0015,
-    vy: (Math.random() - 0.5) * 0.0015
+    r: Math.random() * 5 + 2,
+    vx: (Math.random() - 0.5) * 0.002,
+    vy: Math.random() * 0.003 + 0.001,
+    angle: Math.random() * Math.PI * 2,
+    spin: (Math.random() - 0.5) * 0.05
   }));
 
   function setPlan(plan) {
@@ -352,25 +417,24 @@ Ou transformar sua voz em música com batida e eco!</textarea>
     validateDuration();
 
     document.querySelectorAll('#themeSelect option, #resolutionSelect option, #synthMusicSelect option').forEach(opt => {
-      if (opt.textContent.includes('Premier')) {
-        opt.disabled = !isPremier;
-      }
+      if (opt.textContent.includes('Premier')) opt.disabled = !isPremier;
     });
 
     if (!isPremier) {
-      document.getElementById('themeSelect').value = 'minimal';
+      if (['cyber', 'sunset'].includes(document.getElementById('themeSelect').value)) {
+        document.getElementById('themeSelect').value = 'anime';
+      }
       document.getElementById('resolutionSelect').value = '1280x720';
       if (document.getElementById('synthMusicSelect').value === 'beat') {
         document.getElementById('synthMusicSelect').value = 'ambient';
       }
     } else {
-      document.getElementById('themeSelect').value = 'cyber';
       document.getElementById('resolutionSelect').value = '1920x1080';
     }
 
     document.getElementById('planSummary').innerHTML = isPremier
-      ? `<li>• <strong>Plano Premier:</strong> Até 1h (3600s), Full HD 1080p, sem marca d'água, batidas musicais e mixagem completa.</li>`
-      : `<li>• <strong>Plano Básico:</strong> Até 60s, 720p, upload de áudio e gravação de voz incluídos.</li>`;
+      ? `• <strong>Plano Premier:</strong> Até 1h (3600s), Full HD 1080p, sem marca d'água, todos os temas e batidas.`
+      : `• <strong>Plano Básico:</strong> Modo Anime, Upload de Imagens, Sync de Letra e Troca de Voz incluídos (até 60s).`;
 
     drawPreviewFrame(0, parseInt(durationInput.value) || 12);
   }
@@ -406,9 +470,7 @@ Ou transformar sua voz em música com batida e eco!</textarea>
     const hrs = Math.floor(totalSeconds / 3600);
     const mins = Math.floor((totalSeconds % 3600) / 60);
     const secs = Math.floor(totalSeconds % 60);
-    if (hrs > 0) {
-      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-    }
+    if (hrs > 0) return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
 
@@ -416,7 +478,49 @@ Ou transformar sua voz em música com batida e eco!</textarea>
     document.getElementById('timerText').textContent = `${formatTime(elapsed)} / ${formatTime(total)}`;
   }
 
-  /* ================= FUNÇÕES DE UPLOAD E GRAVAÇÃO DE VOZ ================= */
+  /* ================= UPLOAD DE IMAGENS ================= */
+
+  function handleImageUpload(event) {
+    const files = Array.from(event.target.files);
+    if (!files.length) return;
+
+    loadedImages = [];
+    const thumbsDiv = document.getElementById('imageThumbs');
+    thumbsDiv.innerHTML = '';
+
+    let loadedCount = 0;
+    files.forEach(file => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        loadedImages.push(img);
+        loadedCount++;
+        if (loadedCount === files.length) {
+          document.getElementById('themeSelect').value = 'image_bg';
+          document.getElementById('imageStatus').textContent = `✅ ${loadedImages.length} imagem(ns) carregada(s) e sincronizada(s) com as cenas!`;
+          drawPreviewFrame(0, parseInt(document.getElementById('durationInput').value) || 12);
+        }
+      };
+      img.src = url;
+
+      const thumb = document.createElement('img');
+      thumb.src = url;
+      thumbsDiv.appendChild(thumb);
+    });
+  }
+
+  function clearUploadedImages() {
+    document.getElementById('imageUpload').value = '';
+    document.getElementById('imageThumbs').innerHTML = '';
+    loadedImages = [];
+    document.getElementById('imageStatus').textContent = 'Imagens removidas.';
+    if (document.getElementById('themeSelect').value === 'image_bg') {
+      document.getElementById('themeSelect').value = 'anime';
+    }
+    drawPreviewFrame(0, parseInt(document.getElementById('durationInput').value) || 12);
+  }
+
+  /* ================= UPLOAD DE ÁUDIO & SINCRONIZAÇÃO ================= */
 
   function handleAudioUpload(event) {
     const file = event.target.files[0];
@@ -428,14 +532,14 @@ Ou transformar sua voz em música com batida e eco!</textarea>
     player.src = uploadedAudioURL;
     player.style.display = 'block';
 
-    // Ajustar duração automaticamente se o áudio carregado couber no plano
     player.onloadedmetadata = () => {
-      const audioDur = Math.ceil(player.duration);
+      uploadedAudioDuration = Math.ceil(player.duration);
       const max = currentPlan === 'premier' ? 3600 : 60;
-      if (audioDur > 0 && audioDur <= max) {
-        document.getElementById('durationInput').value = audioDur;
-        updateTimerDisplay(0, audioDur);
-      }
+      const finalDur = Math.min(Math.max(1, uploadedAudioDuration), max);
+      document.getElementById('durationInput').value = finalDur;
+      updateTimerDisplay(0, finalDur);
+      document.getElementById('syncModeLabel').textContent = `Sincronizado (${finalDur}s)`;
+      document.getElementById('statusText').textContent = `🎵 Áudio carregado (${uploadedAudioDuration}s) e sincronizado com a letra!`;
     };
   }
 
@@ -445,7 +549,11 @@ Ou transformar sua voz em música com batida e eco!</textarea>
     player.pause();
     player.style.display = 'none';
     uploadedAudioURL = null;
+    uploadedAudioDuration = 0;
+    document.getElementById('syncModeLabel').textContent = 'Auto-Sync';
   }
+
+  /* ================= GRAVAÇÃO DE VOZ ================= */
 
   async function toggleMicRecording() {
     const btn = document.getElementById('btnRecordMic');
@@ -457,9 +565,7 @@ Ou transformar sua voz em música com batida e eco!</textarea>
         micChunks = [];
         micRecorder = new MediaRecorder(stream);
 
-        micRecorder.ondataavailable = (e) => {
-          if (e.data.size > 0) micChunks.push(e.data);
-        };
+        micRecorder.ondataavailable = (e) => { if (e.data.size > 0) micChunks.push(e.data); };
 
         micRecorder.onstop = () => {
           const blob = new Blob(micChunks, { type: 'audio/webm' });
@@ -469,7 +575,7 @@ Ou transformar sua voz em música com batida e eco!</textarea>
           const player = document.getElementById('recordedVoicePlayer');
           player.src = recordedVoiceURL;
           player.style.display = 'block';
-          status.textContent = '✅ Voz gravada! Pronta para juntar ao vídeo.';
+          status.textContent = '✅ Voz gravada! Pronta para substituir ou narrar no vídeo.';
           stream.getTracks().forEach(t => t.stop());
         };
 
@@ -477,9 +583,9 @@ Ou transformar sua voz em música com batida e eco!</textarea>
         isMicRecording = true;
         btn.textContent = '⏹ Parar Gravação';
         btn.classList.add('recording');
-        status.textContent = '🔴 Gravando microfone... Fale ou cante agora!';
+        status.textContent = '🔴 Gravando microfone... Cante ou fale no ritmo da letra!';
       } catch (err) {
-        alert('Não foi possível acessar o microfone. Verifique as permissões do navegador.');
+        alert('Permita o acesso ao microfone no navegador para gravar sua voz.');
       }
     } else {
       micRecorder.stop();
@@ -497,76 +603,133 @@ Ou transformar sua voz em música com batida e eco!</textarea>
     document.getElementById('micStatus').textContent = 'Gravação removida.';
   }
 
-  /* ================= LEITURA DE TEXTO (TTS) ================= */
+  /* ================= PARSER DE LETRA SINCRONIZADA (LRC OU AUTOMÁTICO) ================= */
 
-  function speakText(text) {
-    if (!document.getElementById('ttsToggle').checked || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'pt-BR';
-    utterance.rate = 1.05;
-    window.speechSynthesis.speak(utterance);
+  function parseSynchronizedScenes(totalSec) {
+    const raw = document.getElementById('scriptInput').value.trim();
+    if (!raw) return [{ text: "Digite sua letra ou roteiro...", start: 0, end: totalSec }];
+
+    const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
+    const timeRegex = /^\[(\d{1,2}):(\d{2})(?:\.\d+)?\]\s*(.*)$/;
+    const hasTimestamps = lines.some(l => timeRegex.test(l));
+
+    if (hasTimestamps) {
+      const parsed = [];
+      lines.forEach((line, idx) => {
+        const match = line.match(timeRegex);
+        if (match) {
+          const sec = parseInt(match[1]) * 60 + parseInt(match[2]);
+          parsed.push({ text: match[3] || "...", start: sec, end: totalSec });
+        } else {
+          const prevStart = parsed.length ? parsed[parsed.length - 1].start + 2 : 0;
+          parsed.push({ text: line, start: prevStart, end: totalSec });
+        }
+      });
+      for (let i = 0; i < parsed.length - 1; i++) {
+        parsed[i].end = parsed[i + 1].start;
+      }
+      return parsed;
+    }
+
+    // Distribuição proporcional ao tamanho de cada frase (mais natural para músicas)
+    const totalChars = lines.reduce((acc, l) => acc + Math.max(l.length, 6), 0);
+    let cursor = 0;
+    return lines.map(line => {
+      const weight = Math.max(line.length, 6) / totalChars;
+      const dur = weight * totalSec;
+      const item = { text: line, start: cursor, end: cursor + dur };
+      cursor += dur;
+      return item;
+    });
   }
 
-  /* ================= MIXAGEM DE ÁUDIO PARA O VÍDEO ================= */
+  /* ================= MIXAGEM E TROCA DE VOZ (WEB AUDIO API) ================= */
 
   function setupMixedAudioStream() {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const dest = audioCtx.createMediaStreamDestination();
 
-    // Analisador para desenhar ondas sonoras no vídeo
     analyserNode = audioCtx.createAnalyser();
     analyserNode.fftSize = 64;
     frequencyData = new Uint8Array(analyserNode.frequencyBinCount);
     analyserNode.connect(dest);
-    analyserNode.connect(audioCtx.destination); // Permite ouvir enquanto grava
+    analyserNode.connect(audioCtx.destination);
 
     let hasAnyAudio = false;
     const activeElements = [];
+    const voiceMode = document.getElementById('voiceModeSelect').value;
 
-    // 1. Conectar Áudio Carregado (Upload)
+    // 1. Áudio Carregado (Música/Base)
     if (uploadedAudioURL) {
       const upAudio = new Audio(uploadedAudioURL);
       upAudio.loop = true;
       const upSource = audioCtx.createMediaElementSource(upAudio);
       const upGain = audioCtx.createGain();
-      upGain.gain.value = recordedVoiceURL ? 0.45 : 0.9; // Abaixa o fundo se houver voz gravada
-      upSource.connect(upGain);
-      upGain.connect(analyserNode);
+
+      if (recordedVoiceURL && voiceMode === 'replace') {
+        // Filtro de Redução Vocal (Remove frequências centrais da voz humana 300Hz - 3400Hz)
+        const vocalCutLow = audioCtx.createBiquadFilter();
+        vocalCutLow.type = 'peaking';
+        vocalCutLow.frequency.value = 1100;
+        vocalCutLow.Q.value = 0.7;
+        vocalCutLow.gain.value = -24; // Corta drasticamente o vocal original
+
+        const vocalCutHigh = audioCtx.createBiquadFilter();
+        vocalCutHigh.type = 'peaking';
+        vocalCutHigh.frequency.value = 2600;
+        vocalCutHigh.Q.value = 1.0;
+        vocalCutHigh.gain.value = -18;
+
+        upGain.gain.value = 0.75;
+        upSource.connect(vocalCutLow);
+        vocalCutLow.connect(vocalCutHigh);
+        vocalCutHigh.connect(upGain);
+        upGain.connect(analyserNode);
+      } else {
+        upGain.gain.value = recordedVoiceURL ? 0.45 : 0.95;
+        upSource.connect(upGain);
+        upGain.connect(analyserNode);
+      }
+
       upAudio.play();
       activeElements.push(upAudio);
       hasAnyAudio = true;
     }
 
-    // 2. Conectar Voz Gravada (Narração ou Modo Música)
+    // 2. Voz Gravada (Substituição, Narração ou Modo Música)
     if (recordedVoiceURL) {
       const voiceAudio = new Audio(recordedVoiceURL);
-      const voiceMode = document.getElementById('voiceModeSelect').value;
-      voiceAudio.loop = (voiceMode === 'music'); // Repete se for modo música
+      voiceAudio.loop = (voiceMode === 'music');
 
       const voiceSource = audioCtx.createMediaElementSource(voiceAudio);
       const voiceGain = audioCtx.createGain();
-      voiceGain.gain.value = 1.2;
+      voiceGain.gain.value = 1.35;
 
-      if (voiceMode === 'music') {
-        // Efeito Musical: Delay (Eco) + Filtro Harmonizador + Acorde de fundo
+      // Compressor para deixar a voz gravada encorpada e profissional
+      const compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.value = -20;
+      compressor.ratio.value = 4;
+
+      if (voiceMode === 'music' || voiceMode === 'replace') {
+        // Adiciona leve ambiência/eco para encaixar a nova voz na música
         const delay = audioCtx.createDelay();
-        delay.delayTime.value = 0.28;
+        delay.delayTime.value = voiceMode === 'music' ? 0.28 : 0.14;
         const feedback = audioCtx.createGain();
-        feedback.gain.value = 0.35;
+        feedback.gain.value = voiceMode === 'music' ? 0.35 : 0.15;
 
         delay.connect(feedback);
         feedback.connect(delay);
 
-        voiceSource.connect(voiceGain);
-        voiceSource.connect(delay);
+        voiceSource.connect(compressor);
+        compressor.connect(voiceGain);
+        compressor.connect(delay);
         delay.connect(voiceGain);
         voiceGain.connect(analyserNode);
 
-        startMusicalBackingTrack(analyserNode);
+        if (voiceMode === 'music') startMusicalBackingTrack(analyserNode);
       } else {
-        // Modo Narração limpa
-        voiceSource.connect(voiceGain);
+        voiceSource.connect(compressor);
+        compressor.connect(voiceGain);
         voiceGain.connect(analyserNode);
       }
 
@@ -592,13 +755,13 @@ Ou transformar sua voz em música com batida e eco!</textarea>
   }
 
   function startAmbientChord(targetNode) {
-    const freqs = [130.81, 196.00, 246.94, 293.66]; // Dó maior 9
+    const freqs = [146.83, 220.00, 261.63, 329.63]; // Ré menor 9 (estilo Anime emocional)
     freqs.forEach(f => {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
       osc.frequency.value = f;
-      gain.gain.value = 0.035;
+      gain.gain.value = 0.032;
       osc.connect(gain);
       gain.connect(targetNode);
       osc.start();
@@ -606,7 +769,6 @@ Ou transformar sua voz em música com batida e eco!</textarea>
   }
 
   function startMusicalBackingTrack(targetNode) {
-    // Acorde suave + batida rítmica a cada 500ms (120 BPM)
     startAmbientChord(targetNode);
     let step = 0;
     beatInterval = setInterval(() => {
@@ -616,15 +778,13 @@ Ou transformar sua voz em música com batida e eco!</textarea>
       const gain = audioCtx.createGain();
 
       if (step % 2 === 0) {
-        // Bumbo suave (Kick)
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(110, now);
-        osc.frequency.exponentialRampToValueAtTime(40, now + 0.15);
+        osc.frequency.setValueAtTime(115, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.15);
         gain.gain.setValueAtTime(0.18, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
       } else {
-        // Nota melódica aguda
-        const notes = [523.25, 659.25, 587.33, 493.88];
+        const notes = [587.33, 659.25, 523.25, 440.00];
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(notes[step % notes.length], now);
         gain.gain.setValueAtTime(0.05, now);
@@ -636,237 +796,111 @@ Ou transformar sua voz em música com batida e eco!</textarea>
       osc.start(now);
       osc.stop(now + 0.26);
       step++;
-    }, 500);
+    }, 480);
   }
 
-  /* ================= RENDERIZAÇÃO VISUAL DO VÍDEO ================= */
-
-  function getScenes() {
-    const raw = document.getElementById('scriptInput').value.trim();
-    if (!raw) return ["Digite um texto para gerar seu vídeo."];
-    return raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  function speakText(text) {
+    if (!document.getElementById('ttsToggle').checked || recordedVoiceURL || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'pt-BR';
+    utterance.rate = 1.05;
+    window.speechSynthesis.speak(utterance);
   }
 
-  function wrapText(context, text, x, y, maxWidth, lineHeight) {
-    const words = text.split(' ');
-    let line = '';
-    const lines = [];
+  /* ================= MOTOR VISUAL DE ANIME & IMAGENS ================= */
 
-    for (let n = 0; n < words.length; n++) {
-      const testLine = line + words[n] + ' ';
-      if (context.measureText(testLine).width > maxWidth && n > 0) {
-        lines.push(line);
-        line = words[n] + ' ';
-      } else {
-        line = testLine;
-      }
-    }
-    lines.push(line);
-
-    const startY = y - ((lines.length - 1) * lineHeight) / 2;
-    lines.forEach((l, i) => {
-      context.fillText(l.trim(), x, startY + i * lineHeight);
-    });
+  function detectAnimeMood(text, audioEnergy) {
+    const t = text.toLowerCase();
+    if (/(fogo|luta|batalha|força|poder|samurai|guerra|energia|ação)/.test(t) || audioEnergy > 165) return 'action';
+    if (/(chuva|lágrima|triste|saudade|dor|solidão|mar|água)/.test(t)) return 'rain';
+    if (/(amor|cerejeira|sakura|flor|sonho|coração|paixão|doce)/.test(t)) return 'sakura';
+    return 'night'; // Céu estrelado de Tóquio padrão
   }
 
-  function drawPreviewFrame(elapsedSec, totalSec) {
-    const w = canvas.width;
-    const h = canvas.height;
-    const theme = document.getElementById('themeSelect').value;
-    const scenes = getScenes();
+  function drawAnimeScene(w, h, text, elapsedSec, audioEnergy) {
+    const mood = detectAnimeMood(text, audioEnergy);
+    const pulse = 1 + (audioEnergy / 255) * 0.08;
 
-    const progress = Math.min(elapsedSec / totalSec, 0.9999);
-    const sceneIndex = Math.floor(progress * scenes.length);
-    const sceneDuration = totalSec / scenes.length;
-    const sceneProgress = (elapsedSec % sceneDuration) / sceneDuration;
-    const currentText = scenes[sceneIndex] || "";
-
-    // Disparar leitura por voz quando mudar de cena durante a gravação
-    if (isRecording && sceneIndex !== lastSpokenSceneIndex) {
-      lastSpokenSceneIndex = sceneIndex;
-      speakText(currentText);
+    // 1. Céu / Atmosfera Anime
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    if (mood === 'action') {
+      sky.addColorStop(0, '#450a0a');
+      sky.addColorStop(0.55, '#b91c1c');
+      sky.addColorStop(1, '#f59e0b');
+    } else if (mood === 'rain') {
+      sky.addColorStop(0, '#090d16');
+      sky.addColorStop(0.6, '#1e293b');
+      sky.addColorStop(1, '#334155');
+    } else if (mood === 'sakura') {
+      sky.addColorStop(0, '#3b0764');
+      sky.addColorStop(0.55, '#be185d');
+      sky.addColorStop(1, '#fbcfe8');
+    } else {
+      sky.addColorStop(0, '#050816');
+      sky.addColorStop(0.55, '#1e1b4b');
+      sky.addColorStop(1, '#312e81');
     }
-
-    // Fundo
-    const grad = ctx.createLinearGradient(0, 0, w, h);
-    if (theme === 'minimal') {
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(1, '#1e293b');
-    } else if (theme === 'corporate') {
-      grad.addColorStop(0, '#1e3a8a');
-      grad.addColorStop(1, '#0284c7');
-    } else if (theme === 'cyber') {
-      grad.addColorStop(0, '#1e1b4b');
-      grad.addColorStop(0.5, '#4c1d95');
-      grad.addColorStop(1, '#0f172a');
-    } else if (theme === 'sunset') {
-      grad.addColorStop(0, '#451a03');
-      grad.addColorStop(0.5, '#9a3412');
-      grad.addColorStop(1, '#1c1917');
-    }
-
-    ctx.fillStyle = grad;
+    ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, h);
 
-    // Partículas (Premier)
-    if (currentPlan === 'premier' && (theme === 'cyber' || theme === 'sunset')) {
-      ctx.fillStyle = theme === 'cyber' ? 'rgba(56, 189, 248, 0.35)' : 'rgba(251, 191, 36, 0.35)';
-      particles.forEach(p => {
-        p.x = (p.x + p.vx + 1) % 1;
-        p.y = (p.y + p.vy + 1) % 1;
-        ctx.beginPath();
-        ctx.arc(p.x * w, p.y * h, p.r * (w / 1280), 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    // Visualizador de Ondas Sonoras (Audio Visualizer)
-    if (analyserNode && frequencyData && isRecording) {
-      analyserNode.getByteFrequencyData(frequencyData);
-      const barCount = 24;
-      const barWidth = (w * 0.4) / barCount;
-      const startX = (w - barCount * barWidth) / 2;
-
-      ctx.fillStyle = currentPlan === 'premier' ? 'rgba(245, 158, 11, 0.55)' : 'rgba(59, 130, 246, 0.55)';
-      for (let i = 0; i < barCount; i++) {
-        const val = frequencyData[i] || 0;
-        const barHeight = (val / 255) * (h * 0.14);
-        ctx.fillRect(startX + i * barWidth, h - 35 - barHeight, barWidth - 4, barHeight);
-      }
-    }
-
-    // Texto Central
-    const alpha = sceneProgress < 0.12 ? sceneProgress / 0.12 : (sceneProgress > 0.9 ? (1 - sceneProgress) / 0.1 : 1);
+    // 2. Lua Gigante / Sol de Anime no horizonte
     ctx.save();
-    ctx.globalAlpha = Math.max(0.15, Math.min(1, alpha));
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-
-    const fontSize = Math.round(w * 0.042);
-    ctx.font = `bold ${fontSize}px "Segoe UI", sans-serif`;
-    wrapText(ctx, currentText, w / 2, h * 0.46, w * 0.8, fontSize * 1.35);
+    const moonX = w * 0.72;
+    const moonY = h * 0.32;
+    const moonR = (w * 0.095) * pulse;
+    ctx.shadowColor = mood === 'action' ? '#fde047' : '#f472b6';
+    ctx.shadowBlur = 45;
+    ctx.fillStyle = mood === 'action' ? '#fef08a' : '#fff1f2';
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
 
-    // Barra de progresso no vídeo
-    ctx.fillStyle = 'rgba(255,255,255,0.2)';
-    ctx.fillRect(0, h - 8, w, 8);
-    ctx.fillStyle = currentPlan === 'premier' ? '#f59e0b' : '#3b82f6';
-    ctx.fillRect(0, h - 8, w * (elapsedSec / totalSec), 8);
-
-    // Marca d'água Básico
-    if (currentPlan === 'basic') {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
-      ctx.font = `600 ${Math.round(w * 0.018)}px sans-serif`;
-      ctx.textAlign = 'right';
-      ctx.fillText('Text2Video Studio Básico', w - 25, h - 22);
-    }
-  }
-
-  /* ================= CONTROLE DE GERAÇÃO DO VÍDEO ================= */
-
-  let activeAudioElements = [];
-
-  function startGeneration() {
-    if (isRecording) return;
-    validateDuration();
-
-    const totalSec = parseInt(document.getElementById('durationInput').value);
-    const [resW, resH] = document.getElementById('resolutionSelect').value.split('x').map(Number);
-    canvas.width = resW;
-    canvas.height = resH;
-
-    recordedChunks = [];
-    lastSpokenSceneIndex = -1;
-
-    const canvasStream = canvas.captureStream(30);
-    const mixed = setupMixedAudioStream();
-    activeAudioElements = mixed.activeElements;
-
-    if (mixed.audioTrack) {
-      canvasStream.addTrack(mixed.audioTrack);
-    }
-
-    const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
-      ? 'video/webm;codecs=vp9,opus'
-      : 'video/webm';
-
-    mediaRecorder = new MediaRecorder(canvasStream, { mimeType });
-
-    mediaRecorder.ondataavailable = (e) => {
-      if (e.data.size > 0) recordedChunks.push(e.data);
-    };
-
-    mediaRecorder.onstop = () => {
-      const blob = new Blob(recordedChunks, { type: 'video/webm' });
-      const url = URL.createObjectURL(blob);
-      const dlBtn = document.getElementById('btnDownload');
-      dlBtn.href = url;
-      dlBtn.download = `video-audio-${currentPlan}-${totalSec}s.webm`;
-      dlBtn.style.display = 'inline-block';
-
-      document.getElementById('statusText').textContent = '✅ Vídeo com áudio concluído! Clique em Baixar.';
-      document.getElementById('btnGenerate').disabled = false;
-      document.getElementById('btnStop').style.display = 'none';
-
-      cleanupAudio();
-    };
-
-    isRecording = true;
-    startTime = performance.now();
-    mediaRecorder.start(1000);
-
-    document.getElementById('btnGenerate').disabled = true;
-    document.getElementById('btnStop').style.display = 'inline-block';
-    document.getElementById('btnDownload').style.display = 'none';
-    document.getElementById('statusText').textContent = '🔴 Gravando vídeo e mixando áudio...';
-
-    function renderLoop(now) {
-      if (!isRecording) return;
-      const elapsedSec = (now - startTime) / 1000;
-
-      if (elapsedSec >= totalSec) {
-        drawPreviewFrame(totalSec, totalSec);
-        updateTimerDisplay(totalSec, totalSec);
-        document.getElementById('progressFill').style.width = '100%';
-        stopGeneration();
-        return;
+    // 3. Horizonte / Cidade Silhueta estilo Anime
+    ctx.fillStyle = 'rgba(7, 10, 20, 0.88)';
+    const buildingCount = 18;
+    const bw = w / buildingCount;
+    for (let i = 0; i < buildingCount; i++) {
+      const bh = ((Math.sin(i * 2.3) + 1.5) * 0.14) * h;
+      ctx.fillRect(i * bw, h - bh - h * 0.08, bw + 2, bh + h * 0.08);
+      // Janelas acesas
+      ctx.fillStyle = mood === 'action' ? 'rgba(251, 191, 36, 0.35)' : 'rgba(147, 197, 253, 0.3)';
+      if (i % 2 === 0) {
+        ctx.fillRect(i * bw + bw * 0.25, h - bh + 15, bw * 0.18, 12);
+        ctx.fillRect(i * bw + bw * 0.55, h - bh + 35, bw * 0.18, 12);
       }
-
-      drawPreviewFrame(elapsedSec, totalSec);
-      updateTimerDisplay(elapsedSec, totalSec);
-      document.getElementById('progressFill').style.width = `${(elapsedSec / totalSec) * 100}%`;
-
-      animationFrameId = requestAnimationFrame(renderLoop);
+      ctx.fillStyle = 'rgba(7, 10, 20, 0.88)';
     }
 
-    animationFrameId = requestAnimationFrame(renderLoop);
-  }
+    // 4. Silhueta de Personagem Anime (Protagonista olhando o horizonte)
+    const charX = w * 0.22;
+    const charBaseY = h * 0.92;
+    const sway = Math.sin(elapsedSec * 2.5) * 4;
+    ctx.fillStyle = '#030712';
+    // Cabeça e cabelo espetado anime
+    ctx.beginPath();
+    ctx.arc(charX, charBaseY - h * 0.26, w * 0.026, 0, Math.PI * 2);
+    ctx.fill();
+    // Mechas de cabelo ao vento
+    ctx.beginPath();
+    ctx.moveTo(charX - w * 0.02, charBaseY - h * 0.28);
+    ctx.lineTo(charX - w * 0.055 + sway, charBaseY - h * 0.25);
+    ctx.lineTo(charX - w * 0.015, charBaseY - h * 0.24);
+    ctx.fill();
+    // Capa / Casaco esvoaçante
+    ctx.beginPath();
+    ctx.moveTo(charX - w * 0.02, charBaseY - h * 0.23);
+    ctx.lineTo(charX + w * 0.02, charBaseY - h * 0.23);
+    ctx.lineTo(charX + w * 0.045, charBaseY);
+    ctx.lineTo(charX - w * 0.065 + sway * 1.5, charBaseY);
+    ctx.closePath();
+    ctx.fill();
 
-  function cleanupAudio() {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    if (beatInterval) { clearInterval(beatInterval); beatInterval = null; }
-    activeAudioElements.forEach(el => { el.pause(); el.src = ''; });
-    activeAudioElements = [];
-    if (audioCtx && audioCtx.state !== 'closed') {
-      audioCtx.close();
-      audioCtx = null;
-    }
-    analyserNode = null;
-  }
+    // Brilho nos olhos estilo anime
+    ctx.fillStyle = mood === 'action' ? '#facc15' : '#38bdf8';
+    ctx.fillRect(charX + w * 0.01, charBaseY - h * 0.265, 7, 3);
 
-  function stopGeneration() {
-    if (!isRecording) return;
-    isRecording = false;
-    cancelAnimationFrame(animationFrameId);
-    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-      mediaRecorder.stop();
-    }
-  }
-
-  // Preview inicial
-  drawPreviewFrame(0, 12);
-</script>
-
-</body>
-</html>
+    // 5. Partículas Dinâmicas (Pétalas de Sakura, Chuva, Faíscas ou Estrelas)
+    particles.forEach(p => {
+      if (mood === 'rain') {
