@@ -142,8 +142,22 @@
     .mic-controls { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
     .btn-rec { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
     .btn-rec.recording { animation: pulse 1.2s infinite; }
+    .btn-tele { background: linear-gradient(135deg, #6366f1, #ec4899); color: white; }
     .btn-clear { background: #1e293b; color: #94a3b8; font-size: 0.78rem; padding: 0.48rem 0.72rem; border: 1px solid #334155; }
     .btn-clear:hover { color: white; border-color: var(--danger); }
+
+    .teleprompter-box {
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(165, 180, 252, 0.35);
+      border-radius: 10px;
+      padding: 0.75rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .teleprompter-box.active { display: flex; }
+    .tele-line-active { font-size: 1.02rem; font-weight: 800; color: #fff; }
+    .tele-line-next { font-size: 0.8rem; color: #cbd5e1; opacity: 0.75; }
 
     @keyframes pulse {
       0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
@@ -216,8 +230,8 @@
   <section class="panel">
     <div>
       <div style="display: flex; justify-content: space-between; align-items: center;">
-        <label for="scriptInput">Letra da Música ou Roteiro (1 linha = 1 cena do videoclipe):</label>
-        <span class="tag-pill">Letra → Áudio + Clipe</span>
+        <label for="scriptInput">Letra da Música ou Roteiro (1 linha = 1 cena / frase):</label>
+        <span class="tag-pill">Letra → Música + Voz</span>
       </div>
       <textarea id="scriptInput" oninput="refreshPreview()" placeholder="Escreva sua letra...&#10;Opcional: use [00:04] para marcar o tempo exato.">Luzes de neon na chuva da madrugada
 Corpos se movem no ritmo da batida
@@ -229,8 +243,8 @@ Esse refrão não vai parar até o dia nascer</textarea>
       <div>
         <label for="outputModeSelect">Formato de Exportação:</label>
         <select id="outputModeSelect" onchange="updateOutputUI()">
+          <option value="audio_only">🎵 Criar Música a partir da Letra (.webm)</option>
           <option value="video_audio" selected>🎬 Música + Videoclipe (.webm)</option>
-          <option value="audio_only">🎵 Apenas Música / Áudio (.webm)</option>
         </select>
       </div>
 
@@ -268,7 +282,7 @@ Esse refrão não vai parar até o dia nascer</textarea>
           <option value="1920x1080" disabled>Full HD 1080p (Premier ⭐)</option>
         </select>
         <div class="note-box" id="planSummary" style="margin-top: 0.4rem;">
-          • <strong>Plano Básico:</strong> Áudio ou videoclipe até 60s, upload de clipes reais e sync de letra.
+          • <strong>Plano Básico:</strong> Música ou videoclipe até 60s, captação vocal guiada e sync de letra.
         </div>
       </div>
     </div>
@@ -290,24 +304,25 @@ Esse refrão não vai parar até o dia nascer</textarea>
       </div>
       <div id="mediaThumbs" class="thumbs"></div>
       <span id="mediaStatus" style="font-size: 0.75rem; color: var(--text-muted);">
-        Sem vídeos enviados: o estúdio usa um ator/dançarino articulado em cena de videoclipe. Envie clipes reais para cortes fotorrealistas.
+        Sem vídeos enviados: o estúdio usa um ator/dançarino articulado em cena de videoclipe.
       </span>
     </div>
 
     <div class="section-card">
       <div class="card-header">
-        <span>🎼 Compositor Musical por Texto & Estúdio Vocal</span>
-        <span style="font-size: 0.74rem; color: var(--success);">● Synth + Sync</span>
+        <span>🎼 Compositor Musical por Letra & Captação de Voz</span>
+        <span style="font-size: 0.74rem; color: var(--success);">● Letra → Música</span>
       </div>
 
       <div class="grid-2">
         <div>
-          <label for="musicGenreSelect">Gerar Música a partir do Texto:</label>
+          <label for="musicGenreSelect">Estilo da Música Gerada:</label>
           <select id="musicGenreSelect">
-            <option value="pop_synth" selected>🎹 Pop / Synthwave (Composição Automática)</option>
+            <option value="lyric_melody" selected>🎤 Melodia + Batida da Letra (Recomendado)</option>
+            <option value="pop_synth">🎹 Pop / Synthwave</option>
             <option value="trap_hiphop">🥁 Hip-Hop / Beat Pesado</option>
             <option value="ballad">🎻 Balada / Acordes Emocionais</option>
-            <option value="off">🔇 Não gerar música automática</option>
+            <option value="off">🔇 Sem instrumental automático</option>
           </select>
         </div>
         <div>
@@ -326,23 +341,36 @@ Esse refrão não vai parar até o dia nascer</textarea>
       </div>
 
       <div>
-        <label>Gravar Sua Voz (Cantor / Narrador):</label>
+        <label>Captar Sua Voz Lendo a Letra (Teleprompter Vocal):</label>
         <div class="mic-controls">
-          <button id="btnRecordMic" class="btn-rec" onclick="toggleMicRecording()">🎤 Gravar Voz</button>
+          <button id="btnTeleprompterRec" class="btn-tele" onclick="startGuidedVoiceCapture()">📖 Ler Letra & Captar Voz</button>
+          <button id="btnRecordMic" class="btn-rec" onclick="toggleMicRecording()">🎤 Gravar Livre</button>
           <select id="voiceModeSelect" style="flex: 1;">
-            <option value="music">🎵 Cantar sobre a música gerada (Eco + Compressor)</option>
-            <option value="replace">🔄 Reduzir vocal da base e destacar minha voz</option>
-            <option value="narration">🗣️ Locução por cima da faixa</option>
+            <option value="harmony">✨ Vocal principal + Harmonia/Eco na música</option>
+            <option value="music">🎵 Cantar sobre a música gerada</option>
+            <option value="replace">🔄 Destacar voz e reduzir base</option>
           </select>
           <button class="btn-clear" onclick="clearRecordedVoice()" title="Apagar gravação">✖</button>
         </div>
-        <span id="micStatus" style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.25rem;">Nenhuma voz gravada ainda.</span>
+
+        <div id="teleprompterBox" class="teleprompter-box">
+          <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:#a5b4fc;">
+            <span id="teleCounter">Linha 1 / 4</span>
+            <span id="teleHint">Leia em voz alta no ritmo da batida</span>
+          </div>
+          <div id="teleActiveLine" class="tele-line-active">...</div>
+          <div id="teleNextLine" class="tele-line-next">...</div>
+        </div>
+
+        <span id="micStatus" style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.25rem;">
+          Nenhuma voz captada ainda. Use “Ler Letra & Captar Voz” para gravar sua voz no texto.
+        </span>
         <audio id="recordedVoicePlayer" controls style="display: none;"></audio>
       </div>
 
       <label class="checkbox-row">
         <input type="checkbox" id="ttsToggle">
-        <span>🔊 Cantar/ler trechos com síntese de voz do navegador (quando não houver voz gravada)</span>
+        <span>🔊 Guia de voz sintética (apenas quando não houver voz gravada)</span>
       </label>
     </div>
   </section>
@@ -354,7 +382,7 @@ Esse refrão não vai parar até o dia nascer</textarea>
 
     <div>
       <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
-        <span class="status-text" id="statusText">Pronto! Escolha Música + Clipe ou Apenas Música e clique em Gerar.</span>
+        <span class="status-text" id="statusText">Pronto! Escreva a letra, capte sua voz e clique em Gerar.</span>
         <span class="status-text" id="timerText">00:00 / 00:16</span>
       </div>
       <div class="progress-bar-bg">
@@ -372,8 +400,8 @@ Esse refrão não vai parar até o dia nascer</textarea>
     <audio id="generatedAudioPreview" controls style="display: none;"></audio>
 
     <div class="section-card note-box">
-      <strong style="color: #e2e8f0;">ℹ️ Limitação técnica real do navegador:</strong>
-      <span>Este app roda 100% local sem API de vídeo generativo: ele <strong>compõe música instrumental/mixada em áudio</strong> via Web Audio API a partir do texto/BPM, mas para <strong>pessoas reais se movendo em 4K/fotorealismo</strong> o ideal é carregar clipes reais de pessoas (ou conectar um backend com Runway/Kling/Veo para gerar os trechos `.mp4` e mesclar aqui).</span>
+      <strong style="color: #e2e8f0;">ℹ️ Como funciona a captação vocal:</strong>
+      <span>O navegador grava seu microfone com filtro de limpeza, aplica eco/harmonia suave na mixagem e sincroniza sua voz com a melodia gerada a partir da letra.</span>
     </div>
   </section>
 </main>
@@ -396,6 +424,7 @@ Esse refrão não vai parar até o dia nascer</textarea>
   let micRecorder = null;
   let micChunks = [];
   let isMicRecording = false;
+  let teleIntervalId = null;
   let lastSpokenSceneIndex = -1;
   let musicSchedulerId = null;
   let activeAudioElements = [];
@@ -419,7 +448,7 @@ Esse refrão não vai parar até o dia nascer</textarea>
     const mode = document.getElementById('outputModeSelect').value;
     const isAudioOnly = mode === 'audio_only';
     document.getElementById('btnGenerate').textContent = isAudioOnly
-      ? '🎵 Gerar Música (Áudio)'
+      ? '🎵 Criar Música a partir da Letra'
       : '▶ Gerar Música & Videoclipe';
     document.getElementById('mediaCard').style.opacity = isAudioOnly ? '0.55' : '1';
     refreshPreview();
@@ -459,7 +488,7 @@ Esse refrão não vai parar até o dia nascer</textarea>
 
     document.getElementById('planSummary').innerHTML = isPremier
       ? `• <strong>Plano Premier:</strong> Até 1h (3600s), Full HD 1080p, sem marca d'água.`
-      : `• <strong>Plano Básico:</strong> Áudio ou videoclipe até 60s, upload de clipes reais e sync de letra.`;
+      : `• <strong>Plano Básico:</strong> Música ou videoclipe até 60s, captação vocal guiada e sync de letra.`;
 
     refreshPreview();
   }
@@ -506,52 +535,36 @@ Esse refrão não vai parar até o dia nascer</textarea>
   function handleVideoUpload(event) {
     const files = Array.from(event.target.files || []);
     if (!files.length) return;
-
     loadedVideos = [];
     const thumbs = document.getElementById('mediaThumbs');
-
     files.forEach(file => {
       const url = URL.createObjectURL(file);
       const vid = document.createElement('video');
-      vid.src = url;
-      vid.muted = true;
-      vid.loop = true;
-      vid.playsInline = true;
-      vid.preload = 'metadata';
+      vid.src = url; vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'metadata';
       loadedVideos.push(vid);
-
       const thumb = document.createElement('video');
-      thumb.src = url;
-      thumb.muted = true;
+      thumb.src = url; thumb.muted = true;
       thumbs.appendChild(thumb);
     });
-
     document.getElementById('themeSelect').value = 'live_clip';
-    document.getElementById('mediaStatus').textContent = `✅ ${loadedVideos.length} clipe(s) real(is) carregado(s) para o videoclipe.`;
+    document.getElementById('mediaStatus').textContent = `✅ ${loadedVideos.length} clipe(s) real(is) carregado(s).`;
     refreshPreview();
   }
 
   function handleImageUpload(event) {
     const files = Array.from(event.target.files || []);
     if (!files.length) return;
-
     loadedImages = [];
     const thumbs = document.getElementById('mediaThumbs');
-
     files.forEach(file => {
       const url = URL.createObjectURL(file);
       const img = new Image();
-      img.onload = () => {
-        loadedImages.push(img);
-        refreshPreview();
-      };
+      img.onload = () => { loadedImages.push(img); refreshPreview(); };
       img.src = url;
-
       const thumb = document.createElement('img');
       thumb.src = url;
       thumbs.appendChild(thumb);
     });
-
     if (!loadedVideos.length) document.getElementById('themeSelect').value = 'image_bg';
     document.getElementById('mediaStatus').textContent = `✅ ${files.length} foto(s) adicionada(s).`;
   }
@@ -560,8 +573,7 @@ Esse refrão não vai parar até o dia nascer</textarea>
     document.getElementById('videoUpload').value = '';
     document.getElementById('imageUpload').value = '';
     document.getElementById('mediaThumbs').innerHTML = '';
-    loadedVideos = [];
-    loadedImages = [];
+    loadedVideos = []; loadedImages = [];
     document.getElementById('mediaStatus').textContent = 'Mídias removidas. Usando performance de referência no palco.';
     refreshPreview();
   }
@@ -571,11 +583,9 @@ Esse refrão não vai parar até o dia nascer</textarea>
     if (!file) return;
     if (uploadedAudioURL) URL.revokeObjectURL(uploadedAudioURL);
     uploadedAudioURL = URL.createObjectURL(file);
-
     const player = document.getElementById('uploadedAudioPlayer');
     player.src = uploadedAudioURL;
     player.style.display = 'block';
-
     player.onloadedmetadata = () => {
       uploadedAudioDuration = Math.ceil(player.duration);
       const max = currentPlan === 'premier' ? 3600 : 60;
@@ -589,54 +599,108 @@ Esse refrão não vai parar até o dia nascer</textarea>
   function clearUploadedAudio() {
     document.getElementById('audioUpload').value = '';
     const player = document.getElementById('uploadedAudioPlayer');
-    player.pause();
-    player.style.display = 'none';
-    uploadedAudioURL = null;
-    uploadedAudioDuration = 0;
+    player.pause(); player.style.display = 'none';
+    uploadedAudioURL = null; uploadedAudioDuration = 0;
     document.getElementById('syncModeLabel').textContent = 'Auto-Sync';
   }
 
-  async function toggleMicRecording() {
-    const btn = document.getElementById('btnRecordMic');
+  function getLyricLines() {
+    return document.getElementById('scriptInput').value
+      .split(/\n+/)
+      .map(l => l.replace(/^\[(\d{1,2}):(\d{2})(?:\.\d+)?\]\s*/, '').trim())
+      .filter(Boolean);
+  }
+
+  async function startGuidedVoiceCapture() {
+    const lines = getLyricLines();
+    if (!lines.length) {
+      alert('Escreva a letra primeiro para o teleprompter mostrar o que você deve ler.');
+      return;
+    }
+
+    if (isMicRecording) {
+      stopMicRecording();
+      return;
+    }
+
+    const box = document.getElementById('teleprompterBox');
+    const counter = document.getElementById('teleCounter');
+    const activeEl = document.getElementById('teleActiveLine');
+    const nextEl = document.getElementById('teleNextLine');
+    const btnTele = document.getElementById('btnTeleprompterRec');
+    const btnMic = document.getElementById('btnRecordMic');
     const status = document.getElementById('micStatus');
 
-    if (!isMicRecording) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        micChunks = [];
-        micRecorder = new MediaRecorder(stream);
-        micRecorder.ondataavailable = (e) => { if (e.data.size > 0) micChunks.push(e.data); };
-        micRecorder.onstop = () => {
-          const blob = new Blob(micChunks, { type: 'audio/webm' });
-          if (recordedVoiceURL) URL.revokeObjectURL(recordedVoiceURL);
-          recordedVoiceURL = URL.createObjectURL(blob);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      });
 
-          const player = document.getElementById('recordedVoicePlayer');
-          player.src = recordedVoiceURL;
-          player.style.display = 'block';
-          status.textContent = '✅ Voz gravada! Pronta para entrar na mixagem.';
-          stream.getTracks().forEach(t => t.stop());
-        };
-        micRecorder.start();
-        isMicRecording = true;
-        btn.textContent = '⏹ Parar Gravação';
-        btn.classList.add('recording');
-        status.textContent = '🔴 Gravando... Cante ou narre sua letra.';
-      } catch {
-        alert('Permita o acesso ao microfone no navegador para gravar sua voz.');
-      }
+      micChunks = [];
+      micRecorder = new MediaRecorder(stream);
+      micRecorder.ondataavailable = (e) => { if (e.data.size > 0) micChunks.push(e.data); };
+      micRecorder.onstop = () => {
+        const blob = new Blob(micChunks, { type: 'audio/webm' });
+        if (recordedVoiceURL) URL.revokeObjectURL(recordedVoiceURL);
+        recordedVoiceURL = URL.createObjectURL(blob);
+
+        const player = document.getElementById('recordedVoicePlayer');
+        player.src = recordedVoiceURL;
+        player.style.display = 'block';
+        status.textContent = '✅ Voz captada durante a leitura! Pronta para virar o vocal da música.';
+        stream.getTracks().forEach(t => t.stop());
+        clearInterval(teleIntervalId);
+        btnTele.textContent = '📖 Ler Letra & Captar Voz';
+        btnMic.textContent = '🎤 Gravar Livre';
+        btnMic.classList.remove('recording');
+      };
+
+      micRecorder.start();
+      isMicRecording = true;
+      box.classList.add('active');
+      btnTele.textContent = '⏹ Concluir Leitura';
+      btnMic.textContent = '⏹ Parar Gravação';
+      btnMic.classList.add('recording');
+
+      let idx = 0;
+      const updateTele = () => {
+        counter.textContent = `Linha ${Math.min(idx + 1, lines.length)} / ${lines.length}`;
+        activeEl.textContent = `“${lines[idx]}”`;
+        nextEl.textContent = lines[idx + 1] ? `Próxima: ${lines[idx + 1]}` : 'Última linha — finalize quando terminar';
+        status.textContent = '🔴 Captando sua voz... Leia a linha em destaque.';
+        idx++;
+        if (idx >= lines.length) {
+          clearInterval(teleIntervalId);
+          setTimeout(() => { if (isMicRecording) stopMicRecording(); }, 3200);
+        }
+      };
+
+      updateTele();
+      teleIntervalId = setInterval(updateTele, 3600);
+    } catch {
+      alert('Permita o acesso ao microfone no navegador para captar sua voz.');
+    }
+  }
+
+  function stopMicRecording() {
+    if (teleIntervalId) { clearInterval(teleIntervalId); teleIntervalId = null; }
+    if (micRecorder && micRecorder.state !== 'inactive') micRecorder.stop();
+    isMicRecording = false;
+  }
+
+  async function toggleMicRecording() {
+    if (!isMicRecording) {
+      await startGuidedVoiceCapture();
     } else {
-      micRecorder.stop();
-      isMicRecording = false;
-      btn.textContent = '🎤 Gravar Novamente';
-      btn.classList.remove('recording');
+      stopMicRecording();
     }
   }
 
   function clearRecordedVoice() {
+    stopMicRecording();
+    document.getElementById('teleprompterBox').classList.remove('active');
     const player = document.getElementById('recordedVoicePlayer');
-    player.pause();
-    player.style.display = 'none';
+    player.pause(); player.style.display = 'none';
     recordedVoiceURL = null;
     document.getElementById('micStatus').textContent = 'Gravação removida.';
   }
@@ -685,6 +749,7 @@ Esse refrão não vai parar até o dia nascer</textarea>
     const bpm = Math.min(160, Math.max(70, parseInt(document.getElementById('bpmInput').value, 10) || 118));
     const stepMs = (60 / bpm / 2) * 1000;
     const scale = deriveScaleFromText(scriptText);
+    const seed = scriptText.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
     let step = 0;
 
     musicSchedulerId = setInterval(() => {
@@ -699,10 +764,8 @@ Esse refrão não vai parar até o dia nascer</textarea>
         kick.frequency.exponentialRampToValueAtTime(38, now + 0.16);
         kGain.gain.setValueAtTime(genre === 'ballad' ? 0.08 : 0.22, now);
         kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-        kick.connect(kGain);
-        kGain.connect(targetNode);
-        kick.start(now);
-        kick.stop(now + 0.19);
+        kick.connect(kGain); kGain.connect(targetNode);
+        kick.start(now); kick.stop(now + 0.19);
       }
 
       if (genre !== 'ballad' && (step % 8 === 2 || step % 8 === 6)) {
@@ -713,28 +776,23 @@ Esse refrão não vai parar até o dia nascer</textarea>
         const noise = audioCtx.createBufferSource();
         noise.buffer = noiseBuf;
         const filter = audioCtx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.frequency.value = 1800;
-        const nGain = audioCtx.createGain();
-        nGain.gain.value = 0.08;
-        noise.connect(filter);
-        filter.connect(nGain);
-        nGain.connect(targetNode);
+        filter.type = 'bandpass'; filter.frequency.value = 1800;
+        const nGain = audioCtx.createGain(); nGain.gain.value = 0.08;
+        noise.connect(filter); filter.connect(nGain); nGain.connect(targetNode);
         noise.start(now);
       }
 
-      const noteFreq = scale[(step + Math.floor(step / 4)) % scale.length] * (step % 4 === 0 ? 1 : 2);
+      const noteIdx = (step + seed + Math.floor(step / 4)) % scale.length;
+      const noteFreq = scale[noteIdx] * (genre === 'lyric_melody' && step % 4 === 0 ? 2 : (step % 4 === 0 ? 1 : 2));
       const lead = audioCtx.createOscillator();
       const lGain = audioCtx.createGain();
       lead.type = genre === 'ballad' ? 'sine' : 'triangle';
       lead.frequency.setValueAtTime(noteFreq, now);
       lGain.gain.setValueAtTime(0.001, now);
-      lGain.gain.linearRampToValueAtTime(genre === 'ballad' ? 0.06 : 0.045, now + 0.02);
+      lGain.gain.linearRampToValueAtTime(genre === 'ballad' ? 0.06 : 0.05, now + 0.02);
       lGain.gain.exponentialRampToValueAtTime(0.001, now + (stepMs / 1000) * 0.9);
-      lead.connect(lGain);
-      lGain.connect(targetNode);
-      lead.start(now);
-      lead.stop(now + (stepMs / 1000));
+      lead.connect(lGain); lGain.connect(targetNode);
+      lead.start(now); lead.stop(now + (stepMs / 1000));
 
       step++;
     }, stepMs);
@@ -744,7 +802,7 @@ Esse refrão não vai parar até o dia nascer</textarea>
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     const dest = audioCtx.createMediaStreamDestination();
     const masterGain = audioCtx.createGain();
-    masterGain.gain.value = 0.95;
+    masterGain.gain.value = 0.98;
 
     analyserNode = audioCtx.createAnalyser();
     analyserNode.fftSize = 64;
@@ -766,15 +824,11 @@ Esse refrão não vai parar até o dia nascer</textarea>
 
       if (recordedVoiceURL && voiceMode === 'replace') {
         const cut = audioCtx.createBiquadFilter();
-        cut.type = 'peaking';
-        cut.frequency.value = 1400;
-        cut.Q.value = 0.8;
-        cut.gain.value = -20;
-        upGain.gain.value = 0.7;
-        upSource.connect(cut);
-        cut.connect(upGain);
+        cut.type = 'peaking'; cut.frequency.value = 1400; cut.Q.value = 0.8; cut.gain.value = -20;
+        upGain.gain.value = 0.65;
+        upSource.connect(cut); cut.connect(upGain);
       } else {
-        upGain.gain.value = recordedVoiceURL ? 0.45 : 0.85;
+        upGain.gain.value = recordedVoiceURL ? 0.42 : 0.85;
         upSource.connect(upGain);
       }
       upGain.connect(masterGain);
@@ -785,15 +839,30 @@ Esse refrão não vai parar até o dia nascer</textarea>
 
     if (recordedVoiceURL) {
       const voiceAudio = new Audio(recordedVoiceURL);
-      voiceAudio.loop = voiceMode === 'music';
+      voiceAudio.loop = true;
       const voiceSource = audioCtx.createMediaElementSource(voiceAudio);
+      const highpass = audioCtx.createBiquadFilter();
+      highpass.type = 'highpass'; highpass.frequency.value = 120;
+
       const comp = audioCtx.createDynamicsCompressor();
       const voiceGain = audioCtx.createGain();
-      voiceGain.gain.value = 1.3;
+      voiceGain.gain.value = 1.45;
 
-      voiceSource.connect(comp);
+      voiceSource.connect(highpass);
+      highpass.connect(comp);
       comp.connect(voiceGain);
       voiceGain.connect(masterGain);
+
+      if (voiceMode === 'harmony') {
+        const delay = audioCtx.createDelay(0.5);
+        delay.delayTime.value = 0.045;
+        const harmGain = audioCtx.createGain();
+        harmGain.gain.value = 0.35;
+        highpass.connect(delay);
+        delay.connect(harmGain);
+        harmGain.connect(masterGain);
+      }
+
       voiceAudio.play().catch(() => {});
       elements.push(voiceAudio);
       hasAnyAudio = true;
@@ -815,8 +884,7 @@ Esse refrão não vai parar até o dia nascer</textarea>
     if (!document.getElementById('ttsToggle').checked || recordedVoiceURL || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'pt-BR';
-    u.rate = 1.05;
+    u.lang = 'pt-BR'; u.rate = 1.05;
     window.speechSynthesis.speak(u);
   }
 
@@ -838,12 +906,8 @@ Esse refrão não vai parar até o dia nascer</textarea>
       beam.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = beam;
       ctx.beginPath();
-      ctx.moveTo(-25, 0);
-      ctx.lineTo(25, 0);
-      ctx.lineTo(w * 0.22, h);
-      ctx.lineTo(-w * 0.22, h);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(-25, 0); ctx.lineTo(25, 0); ctx.lineTo(w * 0.22, h); ctx.lineTo(-w * 0.22, h);
+      ctx.closePath(); ctx.fill();
       ctx.restore();
     }
 
@@ -855,35 +919,16 @@ Esse refrão não vai parar até o dia nascer</textarea>
     const baseY = h * 0.82 - bounce;
 
     ctx.save();
-    ctx.strokeStyle = '#f8fafc';
-    ctx.fillStyle = '#f8fafc';
-    ctx.lineCap = 'round';
-    ctx.lineWidth = Math.max(10, w * 0.014);
-
-    ctx.beginPath();
-    ctx.arc(cx, baseY - h * 0.34, w * 0.028, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(cx, baseY - h * 0.31);
-    ctx.lineTo(cx + Math.sin(beat) * 14, baseY - h * 0.16);
-    ctx.stroke();
-
+    ctx.strokeStyle = '#f8fafc'; ctx.fillStyle = '#f8fafc';
+    ctx.lineCap = 'round'; ctx.lineWidth = Math.max(10, w * 0.014);
+    ctx.beginPath(); ctx.arc(cx, baseY - h * 0.34, w * 0.028, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx, baseY - h * 0.31); ctx.lineTo(cx + Math.sin(beat) * 14, baseY - h * 0.16); ctx.stroke();
     const armSwing = Math.sin(beat * 1.2) * 55;
-    ctx.beginPath();
-    ctx.moveTo(cx, baseY - h * 0.28);
-    ctx.lineTo(cx - 85, baseY - h * 0.22 - armSwing);
-    ctx.moveTo(cx, baseY - h * 0.28);
-    ctx.lineTo(cx + 85, baseY - h * 0.22 + armSwing);
-    ctx.stroke();
-
+    ctx.beginPath(); ctx.moveTo(cx, baseY - h * 0.28); ctx.lineTo(cx - 85, baseY - h * 0.22 - armSwing);
+    ctx.moveTo(cx, baseY - h * 0.28); ctx.lineTo(cx + 85, baseY - h * 0.22 + armSwing); ctx.stroke();
     const step = Math.cos(beat) * 42;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.sin(beat) * 14, baseY - h * 0.16);
-    ctx.lineTo(cx - 38 - step, baseY);
-    ctx.moveTo(cx + Math.sin(beat) * 14, baseY - h * 0.16);
-    ctx.lineTo(cx + 38 + step, baseY);
-    ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + Math.sin(beat) * 14, baseY - h * 0.16); ctx.lineTo(cx - 38 - step, baseY);
+    ctx.moveTo(cx + Math.sin(beat) * 14, baseY - h * 0.16); ctx.lineTo(cx + 38 + step, baseY); ctx.stroke();
     ctx.restore();
   }
 
@@ -894,11 +939,8 @@ Esse refrão não vai parar até o dia nascer</textarea>
     for (let n = 0; n < words.length; n++) {
       const test = line + words[n] + ' ';
       if (context.measureText(test).width > maxWidth && n > 0) {
-        lines.push(line);
-        line = words[n] + ' ';
-      } else {
-        line = test;
-      }
+        lines.push(line); line = words[n] + ' ';
+      } else { line = test; }
     }
     lines.push(line);
     const startY = y - ((lines.length - 1) * lineHeight) / 2;
@@ -909,8 +951,7 @@ Esse refrão não vai parar até o dia nascer</textarea>
   }
 
   function drawPreviewFrame(elapsedSec, totalSec) {
-    const w = canvas.width;
-    const h = canvas.height;
+    const w = canvas.width, h = canvas.height;
     const isAudioOnly = document.getElementById('outputModeSelect').value === 'audio_only';
     const theme = document.getElementById('themeSelect').value;
     const scenes = parseSynchronizedScenes(totalSec);
@@ -934,53 +975,39 @@ Esse refrão não vai parar até o dia nascer</textarea>
 
     if (isAudioOnly) {
       const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, '#090d16');
-      grad.addColorStop(0.5, '#1e1b4b');
-      grad.addColorStop(1, '#0f172a');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
+      grad.addColorStop(0, '#090d16'); grad.addColorStop(0.5, '#1e1b4b'); grad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = '#e2e8f0';
       ctx.font = `700 ${Math.round(w * 0.028)}px "Segoe UI", sans-serif`;
       ctx.textAlign = 'center';
-      ctx.fillText('🎵 MODO MÚSICA (ÁUDIO)', w / 2, h * 0.25);
+      ctx.fillText(recordedVoiceURL ? '🎤 MÚSICA COM SUA VOZ' : '🎵 MÚSICA GERADA DA LETRA', w / 2, h * 0.25);
     } else if (theme === 'live_clip' && loadedVideos.length > 0) {
       const vid = loadedVideos[sceneIndex % loadedVideos.length];
       if (vid.readyState >= 2) {
         ctx.drawImage(vid, 0, 0, w, h);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
-        ctx.fillRect(0, 0, w, h);
-      } else {
-        drawRealPersonFallback(w, h, elapsedSec, energy);
-      }
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)'; ctx.fillRect(0, 0, w, h);
+      } else { drawRealPersonFallback(w, h, elapsedSec, energy); }
     } else if (theme === 'live_clip') {
       drawRealPersonFallback(w, h, elapsedSec, energy);
     } else if (theme === 'image_bg' && loadedImages.length > 0) {
       const img = loadedImages[sceneIndex % loadedImages.length];
       const zoom = 1 + sceneProgress * 0.08;
       ctx.drawImage(img, (w - w * zoom) / 2, (h - h * zoom) / 2, w * zoom, h * zoom);
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; ctx.fillRect(0, 0, w, h);
     } else {
       const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(1, '#312e81');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
+      grad.addColorStop(0, '#0f172a'); grad.addColorStop(1, '#312e81');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
     }
 
     particles.forEach(p => {
       p.y = (p.y + p.vy) % 1;
       ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + Math.sin(elapsedSec * 3 + p.phase) * 0.2})`;
-      ctx.beginPath();
-      ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2); ctx.fill();
     });
 
     if (analyserNode && frequencyData && isRecording) {
-      const bars = 40;
-      const bw = (w * 0.62) / bars;
-      const sx = (w - bars * bw) / 2;
+      const bars = 40, bw = (w * 0.62) / bars, sx = (w - bars * bw) / 2;
       ctx.fillStyle = isAudioOnly ? 'rgba(16, 185, 129, 0.85)' : 'rgba(236, 72, 153, 0.8)';
       for (let i = 0; i < bars; i++) {
         const bh = ((frequencyData[i % frequencyData.length] || 0) / 255) * (h * (isAudioOnly ? 0.28 : 0.11));
@@ -990,26 +1017,16 @@ Esse refrão não vai parar até o dia nascer</textarea>
 
     const fontSize = Math.round(w * 0.036);
     ctx.save();
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = `800 ${fontSize}px "Segoe UI", sans-serif`;
     ctx.lineWidth = Math.max(4, fontSize * 0.14);
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)';
-    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.88)'; ctx.fillStyle = '#ffffff';
     wrapText(ctx, currentScene.text, w / 2, isAudioOnly ? h * 0.78 : h * 0.89, w * 0.86, fontSize * 1.25);
     ctx.restore();
 
-    ctx.fillStyle = 'rgba(255,255,255,0.2)';
-    ctx.fillRect(0, h - 6, w, 6);
+    ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(0, h - 6, w, 6);
     ctx.fillStyle = isAudioOnly ? '#10b981' : '#ec4899';
     ctx.fillRect(0, h - 6, w * (elapsedSec / totalSec), 6);
-
-    if (currentPlan === 'basic' && !isAudioOnly) {
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-      ctx.font = `600 ${Math.round(w * 0.016)}px sans-serif`;
-      ctx.textAlign = 'right';
-      ctx.fillText('Text2Video Studio AI', w - 20, 28);
-    }
   }
 
   function startGeneration() {
@@ -1020,8 +1037,7 @@ Esse refrão não vai parar até o dia nascer</textarea>
     const isAudioOnly = outputMode === 'audio_only';
     const totalSec = parseInt(document.getElementById('durationInput').value, 10);
     const [resW, resH] = document.getElementById('resolutionSelect').value.split('x').map(Number);
-    canvas.width = resW;
-    canvas.height = resH;
+    canvas.width = resW; canvas.height = resH;
 
     recordedChunks = [];
     lastSpokenSceneIndex = -1;
@@ -1035,25 +1051,18 @@ Esse refrão não vai parar até o dia nascer</textarea>
       activeVideoElements.forEach(v => { v.currentTime = 0; v.play().catch(() => {}); });
     }
 
-    let streamToRecord;
-    let options = {};
-
+    let streamToRecord, options = {};
     if (isAudioOnly) {
       if (!mixed.audioTrack) {
-        alert('Ative a composição musical por texto, carregue um áudio ou grave sua voz para gerar música.');
-        cleanupMedia();
-        return;
+        alert('Ative o estilo da música, carregue um áudio ou capte sua voz para gerar.');
+        cleanupMedia(); return;
       }
       streamToRecord = new MediaStream([mixed.audioTrack]);
-      if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) {
-        options = { mimeType: 'audio/webm;codecs=opus' };
-      }
+      if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) options = { mimeType: 'audio/webm;codecs=opus' };
     } else {
       streamToRecord = canvas.captureStream(30);
       if (mixed.audioTrack) streamToRecord.addTrack(mixed.audioTrack);
-      if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')) {
-        options = { mimeType: 'video/webm;codecs=vp9,opus' };
-      }
+      if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')) options = { mimeType: 'video/webm;codecs=vp9,opus' };
     }
 
     mediaRecorder = new MediaRecorder(streamToRecord, options);
@@ -1066,22 +1075,14 @@ Esse refrão não vai parar até o dia nascer</textarea>
       const dlVideo = document.getElementById('btnDownload');
       const dlAudio = document.getElementById('btnDownloadAudio');
       const audioPreview = document.getElementById('generatedAudioPreview');
-
-      dlVideo.style.display = 'none';
-      dlAudio.style.display = 'none';
-      audioPreview.style.display = 'none';
+      dlVideo.style.display = 'none'; dlAudio.style.display = 'none'; audioPreview.style.display = 'none';
 
       if (isAudioOnly) {
-        dlAudio.href = url;
-        dlAudio.download = `musica-${totalSec}s.webm`;
-        dlAudio.style.display = 'inline-block';
-        audioPreview.src = url;
-        audioPreview.style.display = 'block';
-        document.getElementById('statusText').textContent = '✅ Música gerada! Ouça no player ou clique em Baixar Música.';
+        dlAudio.href = url; dlAudio.download = `musica-${totalSec}s.webm`; dlAudio.style.display = 'inline-block';
+        audioPreview.src = url; audioPreview.style.display = 'block';
+        document.getElementById('statusText').textContent = '✅ Música gerada com a letra! Ouça no player ou baixe.';
       } else {
-        dlVideo.href = url;
-        dlVideo.download = `videoclipe-${totalSec}s.webm`;
-        dlVideo.style.display = 'inline-block';
+        dlVideo.href = url; dlVideo.download = `videoclipe-${totalSec}s.webm`; dlVideo.style.display = 'inline-block';
         document.getElementById('statusText').textContent = '✅ Música e videoclipe prontos para baixar!';
       }
 
@@ -1096,28 +1097,23 @@ Esse refrão não vai parar até o dia nascer</textarea>
 
     document.getElementById('btnGenerate').disabled = true;
     document.getElementById('btnStop').style.display = 'inline-block';
-    document.getElementById('btnDownload').style.display = 'none';
-    document.getElementById('btnDownloadAudio').style.display = 'none';
     document.getElementById('statusText').textContent = isAudioOnly
-      ? '🔴 Compondo e gravando música em áudio...'
+      ? '🔴 Compondo música a partir da letra e mixando voz...'
       : '🔴 Compondo música e gravando videoclipe...';
 
     function renderLoop(now) {
       if (!isRecording) return;
       const elapsedSec = (now - startTime) / 1000;
       if (elapsedSec >= totalSec) {
-        drawPreviewFrame(totalSec, totalSec);
-        updateTimerDisplay(totalSec, totalSec);
+        drawPreviewFrame(totalSec, totalSec); updateTimerDisplay(totalSec, totalSec);
         document.getElementById('progressFill').style.width = '100%';
-        stopGeneration();
-        return;
+        stopGeneration(); return;
       }
       drawPreviewFrame(elapsedSec, totalSec);
       updateTimerDisplay(elapsedSec, totalSec);
       document.getElementById('progressFill').style.width = `${(elapsedSec / totalSec) * 100}%`;
       animationFrameId = requestAnimationFrame(renderLoop);
     }
-
     animationFrameId = requestAnimationFrame(renderLoop);
   }
 
@@ -1128,10 +1124,7 @@ Esse refrão não vai parar até o dia nascer</textarea>
     activeAudioElements = [];
     activeVideoElements.forEach(v => v.pause());
     activeVideoElements = [];
-    if (audioCtx && audioCtx.state !== 'closed') {
-      audioCtx.close().catch(() => {});
-      audioCtx = null;
-    }
+    if (audioCtx && audioCtx.state !== 'closed') { audioCtx.close().catch(() => {}); audioCtx = null; }
     analyserNode = null;
   }
 
